@@ -54,6 +54,21 @@ class BazilioVisitor(ParseTreeVisitor):
         return self.visitChildren(ctx)
 
 
+    # Visit a parse tree produced by BazilioParser#Canal.
+    def visitCanal(self, ctx:BazilioParser.CanalContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by BazilioParser#Clave.
+    def visitClave(self, ctx:BazilioParser.ClaveContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by BazilioParser#Silencio.
+    def visitSilencio(self, ctx:BazilioParser.SilencioContext):
+        return self.visitChildren(ctx)
+
+
     # Visit a parse tree produced by BazilioParser#Invocacion.
     def visitInvocacion(self, ctx:BazilioParser.InvocacionContext):
         return self.visitChildren(ctx)

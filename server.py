@@ -65,7 +65,10 @@ def sanitizar_nombre(nombre):
 def extraer_notas_de_ly(contenido_ly):
     """Extrae la secuencia de notas, cambios de tempo e instrumento desde un .ly."""
     eventos = []
-    tempo_actual = 120
+    m_midi_tempo = re.search(
+        r"\\midi\s*\{\s*\\tempo\s+4\s*=\s*(\d+)\s*\}", contenido_ly
+    )
+    tempo_actual = int(m_midi_tempo.group(1)) if m_midi_tempo else 120
     inst_actual = "acoustic grand"
 
     for linea in contenido_ly.splitlines():
@@ -144,7 +147,7 @@ def _construir_codigo_bzl(texto_entrada):
 
     tiene_instruccion_bloque = bool(
         re.search(
-            r"(^\s*(?:instrumento|tempo)\b|<-|<<|8<|<w>|\(\s*:\s*\)|\b[A-Z][A-Za-z0-9_]*\s*\()",
+            r"(^\s*(?:instrumento|tempo|canal|clave|silencio)\b|<-|<<|8<|<w>|\(\s*:\s*\)|\b[A-Z][A-Za-z0-9_]*\s*\()",
             crudo,
             re.MULTILINE,
         )
@@ -157,7 +160,7 @@ def _construir_codigo_bzl(texto_entrada):
                 continue
             if limpia.startswith("#"):
                 lineas_formateadas.append(f"    {limpia}")
-            elif re.match(r"^(?:instrumento|tempo)\b", limpia) or "<-" in limpia or "<<" in limpia or "8<" in limpia or "<w>" in limpia or re.match(r"^\(\s*:\s*\)", limpia) or re.match(r"^[A-Z][A-Za-z0-9_]*\s*\(", limpia):
+            elif re.match(r"^(?:instrumento|tempo|canal|clave|silencio)\b", limpia) or "<-" in limpia or "<<" in limpia or "8<" in limpia or "<w>" in limpia or re.match(r"^\(\s*:\s*\)", limpia) or re.match(r"^[A-Z][A-Za-z0-9_]*\s*\(", limpia):
                 lineas_formateadas.append(f"    {limpia}")
             else:
                 lineas_formateadas.append(f"    (:) {{ {limpia} }}")

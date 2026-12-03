@@ -12,6 +12,9 @@ instruccion
     | TOCA expr                             # Reproduccion
     | INSTRUMENTO (TEXTO | expr)            # Instrumento
     | TEMPO expr                            # Tempo
+    | CANAL expr                            # Canal
+    | CLAVE TEXTO                           # Clave
+    | SILENCIO                              # Silencio
     | PROC_ID expr*                         # Invocacion
     | SI expr bloque (SINO bloque)?         # Condicional
     | MIENTRAS expr bloque                  # Iteracion
@@ -59,6 +62,9 @@ SINO        : 'else' ;
 MIENTRAS    : 'while' ;
 INSTRUMENTO : 'instrumento' ;
 TEMPO       : 'tempo' ;
+CANAL       : 'canal' ;
+CLAVE       : 'clave' ;
+SILENCIO    : 'silencio' ;
 
 TEXTO   : '"' ~["\r\n]* '"' | '\u201C' ~[\u201D\r\n]* '\u201D' ;
 ENTERO  : [0-9]+ ;

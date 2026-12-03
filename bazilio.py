@@ -1,3 +1,4 @@
+import io
 import os
 import shutil
 import struct
@@ -6,7 +7,7 @@ import sys
 import threading
 import unicodedata
 
-from antlr4 import CommonTokenStream, FileStream
+from antlr4 import CommonTokenStream, FileStream, InputStream
 from antlr4.error.ErrorListener import ErrorListener
 
 from BazilioLexer import BazilioLexer
@@ -43,6 +44,7 @@ def _div_c(a, b):
 NOTA_MIN, NOTA_MAX = 0, 51
 TEMPO_MIN, TEMPO_MAX, TEMPO_DEFECTO = 20, 300, 120
 INSTRUMENTO_DEFECTO = 0
+MAX_CANALES = 8
 _POSICION = {"C": 0, "D": 1, "E": 2, "F": 3, "G": 4, "A": 5, "B": 6}
 _SEMITONOS_DIATONICOS = (0, 2, 4, 5, 7, 9, 11)
 _BEMOL_LILYPOND = {
@@ -158,6 +160,7 @@ _ALIAS_INSTRUMENTOS = {
 
 _MAPA_INSTRUMENTOS = {nombre: idx for idx, nombre in enumerate(INSTRUMENTOS_GM)}
 _MAPA_INSTRUMENTOS.update(_ALIAS_INSTRUMENTOS)
+NOMBRE_LILYPOND = {idx: nombre for idx, nombre in enumerate(INSTRUMENTOS_GM)}
 
 
 def _normalizar_texto(texto):
@@ -232,12 +235,35 @@ class Interprete(BazilioVisitor):
         self.procedimientos = {}      # nombre -> (parámetros, bloque)
         self.marcos = []              # pila de variables
         self.partitura = []           # valores de notas tocadas
-        self.instrumento = INSTRUMENTO_DEFECTO
         self.tempo = TEMPO_DEFECTO
+        self.canal_actual = 1
+        self.canales = {
+            1: {
+                "clave": "sol",
+                "instrumento": INSTRUMENTO_DEFECTO,
+                "tiempo": 0,
+                "eventos": [],
+            }
+        }
         self.eventos = []             # secuencia de ("tempo"|"instrumento"|"nota", valor)
         self._entrada = entrada if entrada is not None else sys.stdin
         self._tokens_entrada = []
         self._salida = salida if salida is not None else print
+
+    @property
+    def instrumento(self):
+        return self._canal()["instrumento"]
+
+    def _canal(self, n=None):
+        num = self.canal_actual if n is None else n
+        if num not in self.canales:
+            self.canales[num] = {
+                "clave": "sol",
+                "instrumento": INSTRUMENTO_DEFECTO,
+                "tiempo": 0,
+                "eventos": [],
+            }
+        return self.canales[num]
 
     @property
     def _vars(self):
@@ -296,8 +322,15 @@ class Interprete(BazilioVisitor):
 
     def visitReproduccion(self, ctx):
         valor = self.visit(ctx.expr())
+        canal = self._canal()
         for nota in (valor if isinstance(valor, list) else [valor]):
             nota_a_lilypond(nota)
+            canal["eventos"].append({
+                "nota": nota,
+                "inicio": canal["tiempo"],
+                "dur": 1,
+            })
+            canal["tiempo"] += 1
             self.partitura.append(nota)
             self.eventos.append(("nota", nota))
 
@@ -307,7 +340,7 @@ class Interprete(BazilioVisitor):
         else:
             arg = self._entero(self.visit(ctx.expr()))
         prog = resolver_instrumento(arg)
-        self.instrumento = prog
+        self._canal()["instrumento"] = prog
         self.eventos.append(("instrumento", prog))
 
     def visitTempo(self, ctx):
@@ -316,6 +349,22 @@ class Interprete(BazilioVisitor):
             raise ErrorBazilio("debe estar entre 20 y 300")
         self.tempo = bpm
         self.eventos.append(("tempo", bpm))
+
+    def visitCanal(self, ctx):
+        n = self._entero(self.visit(ctx.expr()))
+        if isinstance(n, float) or not 1 <= n <= MAX_CANALES:
+            raise ErrorBazilio(f"El canal debe estar entre 1 y {MAX_CANALES}.")
+        self.canal_actual = n
+        self._canal(n)
+
+    def visitClave(self, ctx):
+        clave = ctx.TEXTO().getText()[1:-1].strip().lower()
+        if clave not in ("sol", "fa"):
+            raise ErrorBazilio('La clave debe ser "sol" o "fa".')
+        self._canal()["clave"] = clave
+
+    def visitSilencio(self, ctx):
+        self._canal()["tiempo"] += 1
 
     def visitInvocacion(self, ctx):
         valores = [self.visit(e) for e in ctx.expr()]
@@ -542,9 +591,55 @@ def _eventos_efectivos(partitura, tempo=TEMPO_DEFECTO, instrumento=INSTRUMENTO_D
     ]
 
 
-def generar_midi(partitura, ruta_mid, tempo=TEMPO_DEFECTO, instrumento=INSTRUMENTO_DEFECTO, eventos=None):
+def _canales_activos(canales):
+    """Devuelve los pares (numero, datos) de canales con al menos una nota."""
+    return [(n, canales[n]) for n in sorted(canales) if canales[n]["eventos"]]
+
+
+def _pista_midi_canal(num, c, tpqn):
+    """Construye una pista MIDI (bytes) para un canal Bazilio dado."""
+    midi_ch = (num - 1) & 0x0F
+    pista = bytearray()
+    nombre = f"canal{num}".encode("ascii")
+    pista += b"\x00\xFF\x03" + _vlq(len(nombre)) + nombre
+    pista += b"\x00" + bytes([0xC0 | midi_ch, c["instrumento"]])
+
+    t_ticks = 0
+    for e in sorted(c["eventos"], key=lambda ev: ev["inicio"]):
+        inicio_ticks = e["inicio"] * tpqn
+        dur_ticks = e["dur"] * tpqn
+        delta_on = max(0, inicio_ticks - t_ticks)
+        midi_note = nota_a_midi(e["nota"])
+        pista += _vlq(delta_on) + bytes([0x90 | midi_ch, midi_note, 96])
+        pista += _vlq(dur_ticks) + bytes([0x80 | midi_ch, midi_note, 0])
+        t_ticks = inicio_ticks + dur_ticks
+
+    pista += b"\x00\xFF\x2F\x00"
+    return bytes(pista)
+
+
+def generar_midi(partitura, ruta_mid, tempo=TEMPO_DEFECTO, instrumento=INSTRUMENTO_DEFECTO,
+                 eventos=None, canales=None):
     """Genera un archivo MIDI estándar (.mid) con las notas, tempo e instrumento."""
     tpqn = 480
+    if canales is not None:
+        activos = _canales_activos(canales)
+        us_per_beat = round(60_000_000 / tempo)
+        pista_tempo = bytearray()
+        pista_tempo += b"\x00\xFF\x51\x03" + us_per_beat.to_bytes(3, "big")
+        pista_tempo += b"\x00\xFF\x2F\x00"
+
+        pistas = [bytes(pista_tempo)] + [
+            _pista_midi_canal(num, c, tpqn) for num, c in activos
+        ]
+        header = b"MThd" + struct.pack(">IHHH", 6, 1, len(pistas), tpqn)
+        cuerpo = b"".join(
+            b"MTrk" + struct.pack(">I", len(p)) + p for p in pistas
+        )
+        with open(ruta_mid, "wb") as f:
+            f.write(header + cuerpo)
+        return ruta_mid
+
     lista_eventos = _eventos_efectivos(partitura, tempo, instrumento, eventos)
     pista = bytearray()
     tiene_tempo = False
@@ -585,7 +680,60 @@ def generar_midi(partitura, ruta_mid, tempo=TEMPO_DEFECTO, instrumento=INSTRUMEN
     return ruta_mid
 
 
-def texto_lilypond(partitura, tempo=TEMPO_DEFECTO, instrumento=INSTRUMENTO_DEFECTO, eventos=None):
+def _voz(num, c, indent="    "):
+    """Genera el bloque \\new Staff de LilyPond para un canal."""
+    clave = "treble" if c["clave"] == "sol" else "bass"
+    fin = 0
+    notas = []
+    for e in sorted(c["eventos"], key=lambda ev: ev["inicio"]):
+        if e["inicio"] > fin:
+            notas += ["r4"] * (e["inicio"] - fin)
+        notas.append(nota_a_lilypond(e["nota"]))
+        fin = e["inicio"] + e["dur"]
+
+    inner = indent + "  "
+    lineas = [
+        f'{indent}\\new Staff = "canal{num}" {{',
+        f"{inner}\\clef {clave}",
+    ]
+    if c["instrumento"] in NOMBRE_LILYPOND:
+        nombre_gm = NOMBRE_LILYPOND[c["instrumento"]]
+        lineas.append(f'{inner}\\set Staff.midiInstrument = #"{nombre_gm}"')
+    lineas.append(f"{inner}\\absolute {{")
+    for i in range(0, len(notas), 8):
+        lineas.append(f"{inner}  " + " ".join(notas[i:i + 8]))
+    lineas.append(f"{inner}}}")
+    lineas.append(f"{indent}}}")
+    return "\n".join(lineas)
+
+
+def texto_lilypond(partitura, tempo=TEMPO_DEFECTO, instrumento=INSTRUMENTO_DEFECTO,
+                   eventos=None, canales=None):
+    if canales is not None:
+        activos = _canales_activos(canales)
+        if len(activos) == 0:
+            cuerpo_score = (
+                '  \\new Staff = "canal1" {\n'
+                "    \\clef treble\n"
+                "    \\absolute { }\n"
+                "  }"
+            )
+        elif len(activos) == 1:
+            num, c = activos[0]
+            cuerpo_score = _voz(num, c, indent="  ")
+        else:
+            cont = "PianoStaff" if len(activos) == 2 else "StaffGroup"
+            voces = "\n".join(_voz(num, c, indent="    ") for num, c in activos)
+            cuerpo_score = f"  \\new {cont} <<\n{voces}\n  >>"
+        return (
+            '\\version "2.24.4"\n'
+            "\\score {\n"
+            f"{cuerpo_score}\n"
+            "  \\layout { }\n"
+            f"  \\midi {{ \\tempo 4 = {tempo} }}\n"
+            "}\n"
+        )
+
     lista_eventos = _eventos_efectivos(partitura, tempo, instrumento, eventos)
     lineas_cuerpo = []
     notas_linea = []
@@ -638,11 +786,50 @@ def texto_lilypond(partitura, tempo=TEMPO_DEFECTO, instrumento=INSTRUMENTO_DEFEC
     )
 
 
+def ejecutar(codigo, entrada=""):
+    """Ejecuta código fuente Bazilio y devuelve el estado musical resultante."""
+    arbol = parsear(InputStream(codigo))
+    interp = Interprete(entrada=io.StringIO(entrada))
+    interp.cargar(arbol)
+    interp.ejecutar()
+    return {
+        "canales": interp.canales,
+        "tempo": interp.tempo,
+        "instrumento": interp.instrumento,
+        "partitura": interp.partitura,
+        "eventos": interp.eventos,
+    }
+
+
+def a_lilypond(resultado):
+    """Genera texto LilyPond a partir del resultado devuelto por ejecutar()."""
+    return texto_lilypond(
+        resultado["partitura"],
+        tempo=resultado["tempo"],
+        instrumento=resultado["instrumento"],
+        eventos=resultado["eventos"],
+        canales=resultado["canales"],
+    )
+
+
+def a_midi(resultado, ruta_mid):
+    """Genera un archivo MIDI a partir del resultado devuelto por ejecutar()."""
+    return generar_midi(
+        resultado["partitura"],
+        ruta_mid,
+        tempo=resultado["tempo"],
+        instrumento=resultado["instrumento"],
+        eventos=resultado["eventos"],
+        canales=resultado["canales"],
+    )
+
+
 def generar_salida(partitura, base, solo_ly=False, aviso=print,
-                   tempo=TEMPO_DEFECTO, instrumento=INSTRUMENTO_DEFECTO, eventos=None):
+                   tempo=TEMPO_DEFECTO, instrumento=INSTRUMENTO_DEFECTO,
+                   eventos=None, canales=None):
     ruta_ly = base + ".ly"
     contenido_ly = texto_lilypond(
-        partitura, tempo=tempo, instrumento=instrumento, eventos=eventos
+        partitura, tempo=tempo, instrumento=instrumento, eventos=eventos, canales=canales
     )
 
     with open(ruta_ly, "w", encoding="utf-8", newline="\n") as f:
@@ -696,7 +883,10 @@ def generar_salida(partitura, base, solo_ly=False, aviso=print,
             if correr(["ffmpeg", "-y", "-loglevel", "error", "-i", wav_file, "-codec:a", "libmp3lame", "-qscale:a", "2", mp3_file], "el MP3", cwd=dir_trabajo):
                 generados.append(os.path.join(dir_trabajo, mp3_file))
     else:
-        generar_midi(partitura, ruta_mid, tempo=tempo, instrumento=instrumento, eventos=eventos)
+        generar_midi(
+            partitura, ruta_mid, tempo=tempo, instrumento=instrumento,
+            eventos=eventos, canales=canales,
+        )
         generados.append(ruta_mid)
 
     return generados
@@ -725,6 +915,7 @@ def principal(argv):
                 tempo=interprete.tempo,
                 instrumento=interprete.instrumento,
                 eventos=interprete.eventos,
+                canales=interprete.canales,
             )
             nombres = ", ".join(os.path.basename(a) for a in archivos)
             print("Archivos generados: " + nombres, file=sys.stderr)

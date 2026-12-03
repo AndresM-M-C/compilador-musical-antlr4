@@ -89,6 +89,33 @@ class BazilioListener(ParseTreeListener):
         pass
 
 
+    # Enter a parse tree produced by BazilioParser#Canal.
+    def enterCanal(self, ctx:BazilioParser.CanalContext):
+        pass
+
+    # Exit a parse tree produced by BazilioParser#Canal.
+    def exitCanal(self, ctx:BazilioParser.CanalContext):
+        pass
+
+
+    # Enter a parse tree produced by BazilioParser#Clave.
+    def enterClave(self, ctx:BazilioParser.ClaveContext):
+        pass
+
+    # Exit a parse tree produced by BazilioParser#Clave.
+    def exitClave(self, ctx:BazilioParser.ClaveContext):
+        pass
+
+
+    # Enter a parse tree produced by BazilioParser#Silencio.
+    def enterSilencio(self, ctx:BazilioParser.SilencioContext):
+        pass
+
+    # Exit a parse tree produced by BazilioParser#Silencio.
+    def exitSilencio(self, ctx:BazilioParser.SilencioContext):
+        pass
+
+
     # Enter a parse tree produced by BazilioParser#Invocacion.
     def enterInvocacion(self, ctx:BazilioParser.InvocacionContext):
         pass
