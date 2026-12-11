@@ -635,12 +635,12 @@ class TestActividad2CanalesYClave(unittest.TestCase):
         self.assertIn("silencio", fuente)
         res = bazilio.ejecutar(fuente)
 
-        activos = [n for n, c in res["canales"].items() if c["eventos"]]
-        self.assertEqual(activos, [1, 2])
-        self.assertEqual(res["canales"][1]["clave"], "sol")
-        self.assertEqual(res["canales"][2]["clave"], "fa")
-        self.assertGreaterEqual(res["canales"][1]["tiempo"], 16)
-        self.assertGreaterEqual(res["canales"][2]["tiempo"], 16)
+        por_canal = {c["canal"]: c for c in res["canales"]}
+        self.assertEqual(sorted(por_canal.keys()), [1, 2])
+        self.assertEqual(por_canal[1]["clave"], "sol")
+        self.assertEqual(por_canal[2]["clave"], "fa")
+        self.assertGreaterEqual(len(por_canal[1]["eventos"]), 16)
+        self.assertGreaterEqual(por_canal[2]["eventos"][-1]["inicio"] + 1, 16)
 
         with open(ly_path, encoding="utf-8") as f:
             ly = f.read()

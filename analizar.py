@@ -3,9 +3,9 @@ import sys
 from antlr4 import CommonTokenStream, FileStream
 from antlr4.error.ErrorListener import ErrorListener
 
-from BazilioLexer import BazilioLexer
-from BazilioParser import BazilioParser
-from BazilioVisitor import BazilioVisitor
+from bazilio.parser.BazilioLexer import BazilioLexer
+from bazilio.parser.BazilioParser import BazilioParser
+from bazilio.parser.BazilioVisitor import BazilioVisitor
 
 
 class ErrorBazilio(Exception):

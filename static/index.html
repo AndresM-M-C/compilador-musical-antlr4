@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Bazilio Piano Studio</title>
+  <style>
+    :root {
+      --bg: #0b101b;
+      --bg-grad-1: rgba(16, 185, 129, 0.14);
+      --bg-grad-2: rgba(56, 189, 248, 0.13);
+      --surface: #131b2e;
+      --surface-2: #19233b;
+      --surface-3: #0d1424;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --text: #f8fafc;
+      --text-soft: #cbd5e1;
+      --muted: #94a3b8;
+      --primary: #10b981;
+      --primary-2: #06b6d4;
+      --primary-glow: rgba(16, 185, 129, 0.35);
+      --danger: #f43f5e;
+      --danger-bg: rgba(244, 63, 94, 0.14);
+      --warning: #f59e0b;
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-card: 0 18px 40px rgba(2, 6, 23, 0.48);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 12% 8%, var(--bg-grad-1), transparent 40%),
+        radial-gradient(circle at 88% 12%, var(--bg-grad-2), transparent 42%);
+      background-attachment: fixed;
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.45;
+      padding: 16px;
+    }
+
+    .app-shell {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* App Store / Play Store style compact top app bar */
+    .app-bar {
+      background: rgba(19, 27, 46, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 18px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .app-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #10b981 0%, #06b6d4 55%, #3b82f6 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.32);
+      flex-shrink: 0;
+    }
+
+    .app-icon svg {
+      width: 24px;
+      height: 24px;
+      color: #ffffff;
+    }
+
+    .brand-info h1 {
+      font-size: 1.12rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.32);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .brand-info p {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .app-status-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-soft);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 0 8px var(--primary);
+    }
+
+    .status-chip.error .status-dot {
+      background: var(--danger);
+      box-shadow: 0 0 8px var(--danger);
+    }
+
+    .status-chip.playing .status-dot {
+      background: #38bdf8;
+      box-shadow: 0 0 10px #38bdf8;
+      animation: pulse 1s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
+    }
+
+    /* Transport & Studio Controls Bar */
+    .transport-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .transport-left,
+    .transport-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .picker-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px 10px;
+    }
+
+    .picker-wrap label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    select#ejemplos {
+      background: transparent;
+      color: var(--text);
+      border: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 6px 4px;
+      outline: none;
+      cursor: pointer;
+      min-width: 170px;
+    }
+
+    select#ejemplos option {
+      background: #0f172a;
+      color: #f8fafc;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      padding: 9px 16px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.12s ease, box-shadow 0.16s ease, background 0.16s ease, opacity 0.16s ease;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .btn:active:not(:disabled):not(.disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #10b981 0%, #06b6d4 100%);
+      color: #041311;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.28);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 10px 24px rgba(16, 185, 129, 0.42);
+      filter: brightness(1.06);
+    }
+
+    .btn-play {
+      background: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+    }
+
+    .btn-play:hover:not(:disabled) {
+      background: #3b82f6;
+    }
+
+    .btn-stop {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .btn-stop:hover:not(:disabled) {
+      background: rgba(244, 63, 94, 0.16);
+      border-color: rgba(244, 63, 94, 0.45);
+      color: #fda4af;
+    }
+
+    .btn-download {
+      background: var(--surface-2);
+      color: var(--text-soft);
+      border-color: var(--border);
+    }
+
+    .btn-download:hover:not(.disabled) {
+      border-color: var(--primary-2);
+      color: #ffffff;
+      background: rgba(6, 182, 212, 0.14);
+    }
+
+    .btn:disabled,
+    .btn.disabled {
+      opacity: 0.42;
+      pointer-events: none;
+    }
+
+    /* Main Workspace Layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(320px, 430px) minmax(0, 1fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(25, 35, 59, 0.55);
+    }
+
+    .card-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+    }
+
+    .card-subtitle {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    /* Code Editor & Console */
+    .editor-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    textarea#codigo {
+      width: 100%;
+      min-height: 290px;
+      flex: 1;
+      resize: vertical;
+      background: var(--surface-3);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85rem;
+      line-height: 1.55;
+      outline: none;
+      tab-size: 4;
+      transition: border-color 0.15s ease;
+    }
+
+    textarea#codigo:focus {
+      border-color: var(--primary-2);
+    }
+
+    .entrada-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .entrada-row label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    input#entrada {
+      flex: 1;
+      background: var(--surface-3);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-family: ui-monospace, monospace;
+      font-size: 0.82rem;
+      outline: none;
+    }
+
+    input#entrada:focus {
+      border-color: var(--primary-2);
+    }
+
+    .consola-box {
+      background: #070b14;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .consola-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    pre#salida {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      color: #86efac;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 22px;
+      max-height: 130px;
+      overflow-y: auto;
+    }
+
+    .error-banner {
+      display: none;
+      background: var(--danger-bg);
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      color: #fecdd3;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.83rem;
+      font-weight: 500;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .error-banner.visible {
+      display: block;
+    }
+
+    /* Piano Roll + 88-Key Studio */
+    .studio-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .canales-leyenda {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      min-height: 28px;
+    }
+
+    .canal-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-soft);
+    }
+
+    .canal-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .rollo-container {
+      background: #080d18;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow-x: auto;
+      overflow-y: auto;
+      max-height: 360px;
+      min-height: 220px;
+      position: relative;
+      display: flex;
+      align-items: stretch;
+    }
+
+    svg#rollo {
+      display: block;
+      min-width: 100%;
+    }
+
+    svg#rollo rect.nota-rollo {
+      transition: opacity 0.1s ease, filter 0.1s ease;
+      cursor: pointer;
+    }
+
+    svg#rollo rect.nota-rollo.sonando {
+      filter: brightness(1.38) drop-shadow(0 0 6px rgba(255, 255, 255, 0.55));
+      stroke: #ffffff;
+      stroke-width: 1.5;
+    }
+
+    .rollo-vacio {
+      margin: auto;
+      padding: 28px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    /* 88-Key Interactive Piano */
+    .piano-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .piano-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 18px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(25, 35, 59, 0.55);
+    }
+
+    .piano-nota-actual {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      padding: 4px 12px;
+      border-radius: 999px;
+      min-width: 120px;
+      text-align: center;
+    }
+
+    .piano-scroll {
+      overflow-x: auto;
+      padding: 14px 16px 18px;
+      background: linear-gradient(180deg, #0b101c 0%, #070a12 100%);
+    }
+
+    #teclado {
+      position: relative;
+      height: 156px;
+      min-width: 1144px; /* 52 white keys * 22px */
+      width: 100%;
+      user-select: none;
+      touch-action: manipulation;
+      background: #05070d;
+      border-radius: 0 0 12px 12px;
+      padding-top: 6px;
+      box-shadow: inset 0 6px 12px rgba(0, 0, 0, 0.7);
+    }
+
+    .tecla {
+      position: absolute;
+      top: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      transition: transform 0.06s ease, background 0.08s ease, box-shadow 0.08s ease;
+    }
+
+    .tecla.blanca {
+      height: 144px;
+      background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 78%, #cbd5e1 100%);
+      border: 1px solid #475569;
+      border-top: none;
+      border-radius: 0 0 7px 7px;
+      box-shadow: inset 0 -4px 0 #94a3b8, 0 2px 5px rgba(0, 0, 0, 0.35);
+      z-index: 1;
+      color: #475569;
+      font-size: 9px;
+      font-weight: 700;
+      padding-bottom: 6px;
+    }
+
+    .tecla.blanca:hover {
+      background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+    }
+
+    .tecla.blanca.activa {
+      background: linear-gradient(180deg, #6ee7b7 0%, #10b981 100%);
+      box-shadow: inset 0 -2px 0 #047857, 0 0 14px rgba(16, 185, 129, 0.65);
+      transform: translateY(2px);
+      color: #022c22;
+    }
+
+    .tecla.negra {
+      height: 92px;
+      background: linear-gradient(180deg, #334155 0%, #0f172a 70%, #020617 100%);
+      border: 1px solid #020617;
+      border-radius: 0 0 5px 5px;
+      box-shadow: inset 0 -4px 2px rgba(255, 255, 255, 0.08), 0 4px 8px rgba(0, 0, 0, 0.65);
+      z-index: 3;
+      color: #94a3b8;
+      font-size: 7px;
+    }
+
+    .tecla.negra:hover {
+      background: linear-gradient(180deg, #475569 0%, #1e293b 100%);
+    }
+
+    .tecla.negra.activa {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.75);
+      transform: translateY(2px);
+    }
+
+    /* Collapsible LilyPond Inspector */
+    details.lily-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    details.lily-panel summary {
+      padding: 12px 18px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-soft);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(25, 35, 59, 0.4);
+    }
+
+    details.lily-panel pre {
+      padding: 14px 18px;
+      background: #070b14;
+      color: #cbd5e1;
+      font-family: ui-monospace, monospace;
+      font-size: 0.79rem;
+      overflow-x: auto;
+      max-height: 220px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 980px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      textarea#codigo {
+        min-height: 220px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 10px;
+      }
+
+      .app-bar,
+      .transport-bar {
+        padding: 10px 12px;
+      }
+
+      .btn {
+        padding: 8px 12px;
+        font-size: 0.82rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Barra superior estilo App Store / Play Store -->
+    <header class="app-bar">
+      <div class="brand">
+        <div class="app-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13"></path>
+            <circle cx="6" cy="18" r="3"></circle>
+            <circle cx="18" cy="16" r="3"></circle>
+          </svg>
+        </div>
+        <div class="brand-info">
+          <h1>Bazilio Piano Studio <span class="brand-badge">Pro 88</span></h1>
+          <p>Compilador musical, rollo multicanal y sintetizador Web Audio</p>
+        </div>
+      </div>
+
+      <div class="app-status-group">
+        <div class="stat-chip" id="chip-estado">
+          <span class="status-dot"></span>
+          <span id="texto-estado">Listo</span>
+        </div>
+        <div class="stat-chip" id="chip-tempo">120 BPM</div>
+        <div class="stat-chip" id="chip-notas">0 notas</div>
+      </div>
+    </header>
+
+    <!-- Barra de transporte y acciones -->
+    <section class="transport-bar" aria-label="Controles de composición y reproducción">
+      <div class="transport-left">
+        <div class="picker-wrap">
+          <label for="ejemplos">Ejemplos</label>
+          <select id="ejemplos" aria-label="Seleccionar programa de ejemplo">
+            <option value="">Cargando ejemplos...</option>
+          </select>
+        </div>
+
+        <button id="btn-ejecutar" class="btn btn-primary" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+          Ejecutar
+        </button>
+
+        <button id="btn-reproducir" class="btn btn-play" type="button" disabled>
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <polygon points="6 4 20 12 6 20 6 4"></polygon>
+          </svg>
+          Reproducir
+        </button>
+
+        <button id="btn-detener" class="btn btn-stop" type="button" disabled>
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <rect x="6" y="6" width="12" height="12" rx="2"></rect>
+          </svg>
+          Detener
+        </button>
+      </div>
+
+      <div class="transport-right">
+        <a id="descargar-mid" class="btn btn-download disabled" download="composicion.mid" aria-disabled="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          Descargar .mid
+        </a>
+        <a id="descargar-ly" class="btn btn-download disabled" download="composicion.ly" aria-disabled="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+          </svg>
+          Descargar .ly
+        </a>
+      </div>
+    </section>
+
+    <!-- Área principal: Editor + Rollo de piano -->
+    <main class="workspace">
+      <section class="card" aria-label="Editor de código Bazilio">
+        <div class="card-header">
+          <div class="card-title">Editor Bazilio (.bzl)</div>
+          <span class="card-subtitle">Ctrl + Enter para ejecutar</span>
+        </div>
+        <div class="editor-body">
+          <textarea id="codigo" spellcheck="false" aria-label="Código fuente Bazilio">Main |:
+    <w> "Hola desde Bazilio"
+    tempo 120
+    (:) { C4 E4 G4 C5 }
+:|</textarea>
+
+          <div class="entrada-row">
+            <label for="entrada">Entrada (&lt;?&gt;):</label>
+            <input id="entrada" type="text" placeholder="Enteros separados por espacio (opcional)">
+          </div>
+
+          <div class="consola-box">
+            <div class="consola-header">
+              <span>Salida y diagnósticos</span>
+              <span id="consola-meta">Sin errores</span>
+            </div>
+            <div id="error" class="error-banner" role="alert"></div>
+            <pre id="salida">(sin salida de texto)</pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Rollo de piano multicanal">
+        <div class="card-header">
+          <div class="card-title">Rollo de piano</div>
+          <span class="card-subtitle" id="rollo-resumen">Ejecuta un programa para visualizar sus notas</span>
+        </div>
+        <div class="studio-body">
+          <div id="leyenda-canales" class="canales-leyenda"></div>
+          <div class="rollo-container" id="rollo-container">
+            <svg id="rollo" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rollo de piano SVG"></svg>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Teclado completo de 88 teclas -->
+    <section class="piano-card" aria-label="Teclado de piano de 88 teclas">
+      <div class="piano-toolbar">
+        <div>
+          <div class="card-title">Teclado completo de 88 teclas (A0 – C8)</div>
+          <div class="card-subtitle">52 blancas · 36 negras · Toca cualquier tecla para probar el sonido</div>
+        </div>
+        <div id="nota-activa" class="piano-nota-actual">Toca una tecla</div>
+      </div>
+      <div class="piano-scroll" id="piano-scroll">
+        <div id="teclado"></div>
+      </div>
+    </section>
+
+    <!-- Inspector LilyPond -->
+    <details class="lily-panel">
+      <summary>
+        <span>Vista previa de partitura LilyPond (.ly)</span>
+        <span id="lily-estado">Sin contenido</span>
+      </summary>
+      <pre id="vista-lilypond">Ejecuta un programa con notas para generar la partitura LilyPond.</pre>
+    </details>
+  </div>
+
+  <script>
+    const COLORES = [
+      "#10b981", // Canal 1: Esmeralda
+      "#38bdf8", // Canal 2: Azul cielo
+      "#f59e0b", // Canal 3: Ámbar
+      "#a855f7", // Canal 4: Violeta
+      "#f43f5e", // Canal 5: Coral
+      "#22d3ee", // Canal 6: Cian
+      "#84cc16", // Canal 7: Lima
+      "#fb923c"  // Canal 8: Naranja
+    ];
+
+    const NOMBRES_SEMITONO = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+    const NEGRAS_SET = new Set([1, 3, 6, 8, 10]);
+
+    const elEjemplos = document.getElementById("ejemplos");
+    const elCodigo = document.getElementById("codigo");
+    const elEntrada = document.getElementById("entrada");
+    const elBtnEjecutar = document.getElementById("btn-ejecutar");
+    const elBtnReproducir = document.getElementById("btn-reproducir");
+    const elBtnDetener = document.getElementById("btn-detener");
+    const elDescargarMid = document.getElementById("descargar-mid");
+    const elDescargarLy = document.getElementById("descargar-ly");
+    const elSalida = document.getElementById("salida");
+    const elError = document.getElementById("error");
+    const elConsolaMeta = document.getElementById("consola-meta");
+    const elRollo = document.getElementById("rollo");
+    const elRolloResumen = document.getElementById("rollo-resumen");
+    const elLeyenda = document.getElementById("leyenda-canales");
+    const elTeclado = document.getElementById("teclado");
+    const elNotaActiva = document.getElementById("nota-activa");
+    const elVistaLy = document.getElementById("vista-lilypond");
+    const elLyEstado = document.getElementById("lily-estado");
+    const elChipEstado = document.getElementById("chip-estado");
+    const elTextoEstado = document.getElementById("texto-estado");
+    const elChipTempo = document.getElementById("chip-tempo");
+    const elChipNotas = document.getElementById("chip-notas");
+
+    let ultimoResultado = null;
+    let listaEjemplos = [];
+    let audioCtx = null;
+    let nodosActivos = [];
+    let timersActivos = [];
+    let rafPlayhead = null;
+    let urlMidActual = null;
+    let urlLyActual = null;
+    const teclasPorMidi = new Map();
+
+    const nombreMidi = (midi) => {
+      const octava = Math.floor(midi / 12) - 1;
+      return `${NOMBRES_SEMITONO[midi % 12]}${octava}`;
+    };
+
+    const frecuencia = (midi) => 440 * Math.pow(2, (midi - 69) / 12);
+
+    function fijarEstado(texto, modo = "normal") {
+      elTextoEstado.textContent = texto;
+      elChipEstado.classList.remove("error", "playing");
+      if (modo === "error") elChipEstado.classList.add("error");
+      if (modo === "playing") elChipEstado.classList.add("playing");
+    }
+
+    function construirTeclado88() {
+      elTeclado.innerHTML = "";
+      teclasPorMidi.clear();
+
+      const blancas = [];
+      for (let midi = 21; midi <= 108; midi++) {
+        if (!NEGRAS_SET.has(midi % 12)) blancas.push(midi);
+      }
+
+      const anchoBlancaPct = 100 / blancas.length;
+      const anchoNegraPct = anchoBlancaPct * 0.62;
+      let idxBlanca = -1;
+
+      for (let midi = 21; midi <= 108; midi++) {
+        const esNegra = NEGRAS_SET.has(midi % 12);
+        const div = document.createElement("div");
+        div.dataset.midi = String(midi);
+        const etiqueta = nombreMidi(midi);
+        div.title = `${etiqueta} (MIDI ${midi})`;
+
+        if (!esNegra) {
+          idxBlanca++;
+          div.className = "tecla blanca";
+          div.style.left = `${idxBlanca * anchoBlancaPct}%`;
+          div.style.width = `${anchoBlancaPct}%`;
+          if (midi % 12 === 0 || midi === 21) {
+            div.textContent = etiqueta;
+          }
+        } else {
+          div.className = "tecla negra";
+          const centroPct = (idxBlanca + 1) * anchoBlancaPct;
+          div.style.left = `${centroPct - anchoNegraPct / 2}%`;
+          div.style.width = `${anchoNegraPct}%`;
+        }
+
+        div.addEventListener("pointerdown", () => tocarTeclaManual(midi));
+        elTeclado.appendChild(div);
+        teclasPorMidi.set(midi, div);
+      }
+
+      const scrollCont = document.getElementById("piano-scroll");
+      if (scrollCont) {
+        scrollCont.scrollLeft = Math.max(0, (scrollCont.scrollWidth - scrollCont.clientWidth) * 0.42);
+      }
+    }
+
+    function asegurarAudioContext() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new Ctx();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function programarNotaWebAudio(audio, midi, ini, dur) {
+      const osc = audio.createOscillator();
+      const g = audio.createGain();
+      osc.type = "triangle";
+      osc.frequency.value = frecuencia(midi);
+      g.gain.setValueAtTime(0.0001, ini);
+      g.gain.exponentialRampToValueAtTime(0.35, ini + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, ini + dur);
+      osc.connect(g);
+      g.connect(audio.destination);
+      osc.start(ini);
+      osc.stop(ini + dur + 0.05);
+      nodosActivos.push({ osc, g });
+    }
+
+    function tocarTeclaManual(midi) {
+      const audio = asegurarAudioContext();
+      const ahora = audio.currentTime + 0.005;
+      programarNotaWebAudio(audio, midi, ahora, 0.45);
+      elNotaActiva.textContent = `${nombreMidi(midi)} · ${Math.round(frecuencia(midi))} Hz`;
+      const tecla = teclasPorMidi.get(midi);
+      if (tecla) {
+        tecla.classList.add("activa");
+        setTimeout(() => tecla.classList.remove("activa"), 260);
+      }
+    }
+
+    function dibujarRollo(canales) {
+      while (elRollo.firstChild) {
+        elRollo.removeChild(elRollo.firstChild);
+      }
+      elLeyenda.innerHTML = "";
+
+      const todas = [];
+      for (const c of canales || []) {
+        for (const e of c.eventos || []) {
+          todas.push({ canal: c.canal, ...e });
+        }
+      }
+
+      if (todas.length === 0) {
+        elRollo.setAttribute("viewBox", "0 0 600 180");
+        elRollo.setAttribute("width", "100%");
+        elRollo.setAttribute("height", "180");
+        elRolloResumen.textContent = "Sin notas musicales";
+        return;
+      }
+
+      let menor = 108;
+      let mayor = 21;
+      let finTotal = 0;
+      for (const n of todas) {
+        if (n.midi < menor) menor = n.midi;
+        if (n.midi > mayor) mayor = n.midi;
+        const fin = n.inicio + n.dur;
+        if (fin > finTotal) finTotal = fin;
+      }
+
+      menor = Math.max(21, menor - 2);
+      mayor = Math.min(108, mayor + 2);
+
+      const MARGEN = 48;
+      const PX_TIEMPO = 36;
+      const PX_FILA = 14;
+      const filas = mayor - menor + 1;
+      const ancho = Math.max(640, MARGEN + finTotal * PX_TIEMPO + 32);
+      const alto = Math.max(180, filas * PX_FILA + 20);
+
+      elRollo.setAttribute("viewBox", `0 0 ${ancho} ${alto}`);
+      elRollo.setAttribute("width", String(ancho));
+      elRollo.setAttribute("height", String(alto));
+
+      const NS = "http://www.w3.org/2000/svg";
+
+      // Líneas horizontales y etiquetas de octavas (sin usar <rect>)
+      for (let midi = menor; midi <= mayor; midi++) {
+        const y = (mayor - midi) * PX_FILA + 10;
+        const linea = document.createElementNS(NS, "line");
+        linea.setAttribute("x1", String(MARGEN));
+        linea.setAttribute("x2", String(ancho));
+        linea.setAttribute("y1", String(y));
+        linea.setAttribute("y2", String(y));
+        linea.setAttribute("stroke", midi % 12 === 0 ? "rgba(148,163,184,0.22)" : "rgba(148,163,184,0.08)");
+        linea.setAttribute("stroke-width", "1");
+        elRollo.appendChild(linea);
+
+        if (midi % 12 === 0 || midi === menor || midi === mayor) {
+          const txt = document.createElementNS(NS, "text");
+          txt.setAttribute("x", "8");
+          txt.setAttribute("y", String(y + PX_FILA - 3));
+          txt.setAttribute("fill", "#94a3b8");
+          txt.setAttribute("font-size", "10");
+          txt.setAttribute("font-family", "ui-monospace, monospace");
+          txt.textContent = nombreMidi(midi);
+          elRollo.appendChild(txt);
+        }
+      }
+
+      // Líneas verticales de tiempo
+      for (let t = 0; t <= finTotal; t++) {
+        const x = MARGEN + t * PX_TIEMPO;
+        const vline = document.createElementNS(NS, "line");
+        vline.setAttribute("x1", String(x));
+        vline.setAttribute("x2", String(x));
+        vline.setAttribute("y1", "8");
+        vline.setAttribute("y2", String(alto - 8));
+        vline.setAttribute("stroke", t % 4 === 0 ? "rgba(148,163,184,0.2)" : "rgba(148,163,184,0.07)");
+        vline.setAttribute("stroke-width", "1");
+        elRollo.appendChild(vline);
+      }
+
+      // Rectángulos de notas: exactamente un <rect> por nota
+      for (const e of todas) {
+        const r = document.createElementNS(NS, "rect");
+        r.classList.add("nota-rollo");
+        r.dataset.canal = String(e.canal);
+        r.dataset.midi = String(e.midi);
+        r.dataset.inicio = String(e.inicio);
+        r.dataset.dur = String(e.dur);
+        r.setAttribute("x", String(MARGEN + e.inicio * PX_TIEMPO));
+        r.setAttribute("y", String((mayor - e.midi) * PX_FILA + 10));
+        r.setAttribute("width", String(Math.max(8, e.dur * PX_TIEMPO - 2)));
+        r.setAttribute("height", String(PX_FILA - 2));
+        r.setAttribute("rx", "4");
+        r.setAttribute("fill", COLORES[(e.canal - 1) % COLORES.length]);
+        r.addEventListener("click", () => tocarTeclaManual(e.midi));
+        elRollo.appendChild(r);
+      }
+
+      // Cabezal de reproducción (línea SVG)
+      const playhead = document.createElementNS(NS, "line");
+      playhead.id = "playhead";
+      playhead.setAttribute("x1", String(MARGEN));
+      playhead.setAttribute("x2", String(MARGEN));
+      playhead.setAttribute("y1", "6");
+      playhead.setAttribute("y2", String(alto - 6));
+      playhead.setAttribute("stroke", "#ffffff");
+      playhead.setAttribute("stroke-width", "2");
+      playhead.setAttribute("opacity", "0");
+      elRollo.appendChild(playhead);
+
+      // Leyenda por canal
+      for (const c of canales) {
+        if (!c.eventos || c.eventos.length === 0) continue;
+        const pill = document.createElement("div");
+        pill.className = "canal-pill";
+        const swatch = document.createElement("span");
+        swatch.className = "canal-swatch";
+        swatch.style.background = COLORES[(c.canal - 1) % COLORES.length];
+        pill.appendChild(swatch);
+        const claveTxt = c.clave === "fa" ? "Fa" : "Sol";
+        pill.appendChild(
+          document.createTextNode(`Canal ${c.canal} · Clave ${claveTxt} · ${c.eventos.length} notas`)
+        );
+        elLeyenda.appendChild(pill);
+      }
+
+      elRolloResumen.textContent = `${todas.length} notas en ${canales.length} canal(es)`;
+    }
+
+    function actualizarDescargas(data, nombreBase = "composicion") {
+      if (urlMidActual) {
+        URL.revokeObjectURL(urlMidActual);
+        urlMidActual = null;
+      }
+      if (urlLyActual) {
+        URL.revokeObjectURL(urlLyActual);
+        urlLyActual = null;
+      }
+
+      if (data && data.midi_b64) {
+        const bin = atob(data.midi_b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) {
+          bytes[i] = bin.charCodeAt(i);
+        }
+        const blobMid = new Blob([bytes], { type: "audio/midi" });
+        urlMidActual = URL.createObjectURL(blobMid);
+        elDescargarMid.href = urlMidActual;
+        elDescargarMid.download = `${nombreBase}.mid`;
+        elDescargarMid.classList.remove("disabled");
+        elDescargarMid.setAttribute("aria-disabled", "false");
+      } else {
+        elDescargarMid.removeAttribute("href");
+        elDescargarMid.classList.add("disabled");
+        elDescargarMid.setAttribute("aria-disabled", "true");
+      }
+
+      if (data && data.lilypond) {
+        const blobLy = new Blob([data.lilypond], { type: "text/plain;charset=utf-8" });
+        urlLyActual = URL.createObjectURL(blobLy);
+        elDescargarLy.href = urlLyActual;
+        elDescargarLy.download = `${nombreBase}.ly`;
+        elDescargarLy.classList.remove("disabled");
+        elDescargarLy.setAttribute("aria-disabled", "false");
+        elVistaLy.textContent = data.lilypond;
+        elLyEstado.textContent = `${data.lilypond.split("\n").length} líneas`;
+      } else {
+        elDescargarLy.removeAttribute("href");
+        elDescargarLy.classList.add("disabled");
+        elDescargarLy.setAttribute("aria-disabled", "true");
+        elVistaLy.textContent = "Ejecuta un programa con notas para generar la partitura LilyPond.";
+        elLyEstado.textContent = "Sin contenido";
+      }
+    }
+
+    function detener() {
+      for (const t of timersActivos) clearTimeout(t);
+      timersActivos = [];
+
+      if (rafPlayhead !== null) {
+        cancelAnimationFrame(rafPlayhead);
+        rafPlayhead = null;
+      }
+
+      for (const { osc, g } of nodosActivos) {
+        try {
+          g.gain.cancelScheduledValues(0);
+          g.gain.value = 0;
+          osc.stop();
+          osc.disconnect();
+          g.disconnect();
+        } catch (_) {
+          // El oscilador ya terminó
+        }
+      }
+      nodosActivos = [];
+
+      for (const tecla of teclasPorMidi.values()) {
+        tecla.classList.remove("activa");
+      }
+      for (const r of elRollo.querySelectorAll("rect.nota-rollo.sonando")) {
+        r.classList.remove("sonando");
+      }
+      const playhead = document.getElementById("playhead");
+      if (playhead) playhead.setAttribute("opacity", "0");
+
+      elBtnDetener.disabled = true;
+      elNotaActiva.textContent = "Toca una tecla";
+      if (ultimoResultado && ultimoResultado.ok) {
+        fijarEstado("Compilado");
+      } else if (ultimoResultado) {
+        fijarEstado("Con error", "error");
+      } else {
+        fijarEstado("Listo");
+      }
+    }
+
+    function reproducir() {
+      if (!ultimoResultado || !ultimoResultado.ok || !ultimoResultado.canales?.length) {
+        return;
+      }
+      detener();
+
+      const audio = asegurarAudioContext();
+      const segPorNegra = 60 / (ultimoResultado.tempo || 120);
+      const t0 = audio.currentTime + 0.05;
+      let duracionTotal = 0;
+
+      const rects = Array.from(elRollo.querySelectorAll("rect.nota-rollo"));
+      const rectPorClave = new Map();
+      for (const r of rects) {
+        const k = `${r.dataset.canal}:${r.dataset.inicio}:${r.dataset.midi}`;
+        rectPorClave.set(k, r);
+      }
+
+      for (const c of ultimoResultado.canales) {
+        for (const e of c.eventos) {
+          const ini = t0 + e.inicio * segPorNegra;
+          const dur = Math.max(0.08, e.dur * segPorNegra);
+          programarNotaWebAudio(audio, e.midi, ini, dur);
+          duracionTotal = Math.max(duracionTotal, (e.inicio + e.dur) * segPorNegra);
+
+          const msInicio = Math.max(0, (ini - audio.currentTime) * 1000);
+          const msFin = Math.max(msInicio + 40, msInicio + dur * 920);
+          const rect = rectPorClave.get(`${c.canal}:${e.inicio}:${e.midi}`);
+          const tecla = teclasPorMidi.get(e.midi);
+
+          timersActivos.push(setTimeout(() => {
+            if (tecla) tecla.classList.add("activa");
+            if (rect) rect.classList.add("sonando");
+            elNotaActiva.textContent = `${nombreMidi(e.midi)} · Canal ${c.canal}`;
+          }, msInicio));
+
+          timersActivos.push(setTimeout(() => {
+            if (tecla) tecla.classList.remove("activa");
+            if (rect) rect.classList.remove("sonando");
+          }, msFin));
+        }
+      }
+
+      elBtnDetener.disabled = false;
+      fijarEstado("Reproduciendo", "playing");
+
+      const playhead = document.getElementById("playhead");
+      const MARGEN = 48;
+      const PX_TIEMPO = 36;
+      const animar = () => {
+        const transcurrido = audio.currentTime - t0;
+        if (playhead) {
+          const x = MARGEN + Math.max(0, transcurrido / segPorNegra) * PX_TIEMPO;
+          playhead.setAttribute("x1", String(x));
+          playhead.setAttribute("x2", String(x));
+          playhead.setAttribute("opacity", "0.85");
+        }
+        if (transcurrido < duracionTotal + 0.08) {
+          rafPlayhead = requestAnimationFrame(animar);
+        }
+      };
+      rafPlayhead = requestAnimationFrame(animar);
+
+      timersActivos.push(setTimeout(() => {
+        detener();
+      }, (duracionTotal + 0.18) * 1000));
+    }
+
+    async function ejecutarCodigo() {
+      detener();
+      fijarEstado("Compilando...");
+      elError.classList.remove("visible");
+      elError.textContent = "";
+
+      try {
+        const resp = await fetch("/api/ejecutar", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            codigo: elCodigo.value,
+            entrada: elEntrada.value
+          })
+        });
+
+        const data = await resp.json();
+        ultimoResultado = data;
+
+        const salidaTexto = Array.isArray(data.salida) && data.salida.length > 0
+          ? data.salida.join("\n")
+          : "(sin salida de texto)";
+        elSalida.textContent = salidaTexto;
+
+        if (!resp.ok || !data.ok) {
+          fijarEstado("Error", "error");
+          elConsolaMeta.textContent = "Error en programa";
+          elError.textContent = data.error || `Error HTTP ${resp.status}`;
+          elError.classList.add("visible");
+          elChipTempo.textContent = `${data.tempo || 120} BPM`;
+          elChipNotas.textContent = "0 notas";
+          elBtnReproducir.disabled = true;
+          dibujarRollo([]);
+          actualizarDescargas(null);
+          return;
+        }
+
+        const canales = data.canales || [];
+        const totalNotas = canales.reduce((acc, c) => acc + (c.eventos ? c.eventos.length : 0), 0);
+        elChipTempo.textContent = `${data.tempo || 120} BPM`;
+        elChipNotas.textContent = `${totalNotas} notas`;
+        elConsolaMeta.textContent = "Ejecución correcta";
+        fijarEstado("Compilado");
+
+        dibujarRollo(canales);
+        elBtnReproducir.disabled = totalNotas === 0;
+
+        const nombreSeleccionado = elEjemplos.value || "composicion";
+        actualizarDescargas(data, nombreSeleccionado);
+      } catch (err) {
+        fijarEstado("Error de red", "error");
+        elConsolaMeta.textContent = "Sin conexión";
+        elError.textContent = `No se pudo conectar con /api/ejecutar: ${err.message}`;
+        elError.classList.add("visible");
+        elBtnReproducir.disabled = true;
+        dibujarRollo([]);
+        actualizarDescargas(null);
+      }
+    }
+
+    async function cargarEjemplos() {
+      try {
+        const resp = await fetch("/api/ejemplos");
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        listaEjemplos = await resp.json();
+
+        elEjemplos.innerHTML = "";
+        if (listaEjemplos.length === 0) {
+          const opt = document.createElement("option");
+          opt.value = "";
+          opt.textContent = "Sin ejemplos";
+          elEjemplos.appendChild(opt);
+          return;
+        }
+
+        for (const ej of listaEjemplos) {
+          const opt = document.createElement("option");
+          opt.value = ej.nombre;
+          opt.textContent = ej.nombre;
+          elEjemplos.appendChild(opt);
+        }
+
+        const preferido = listaEjemplos.find((e) => e.nombre === "dos_manos") || listaEjemplos[0];
+        elEjemplos.value = preferido.nombre;
+        elCodigo.value = preferido.codigo;
+        await ejecutarCodigo();
+      } catch (err) {
+        elEjemplos.innerHTML = '<option value="">Error cargando ejemplos</option>';
+      }
+    }
+
+    elEjemplos.addEventListener("change", () => {
+      const elegido = listaEjemplos.find((e) => e.nombre === elEjemplos.value);
+      if (elegido) {
+        elCodigo.value = elegido.codigo;
+        ejecutarCodigo();
+      }
+    });
+
+    elBtnEjecutar.addEventListener("click", ejecutarCodigo);
+    elBtnReproducir.addEventListener("click", reproducir);
+    elBtnDetener.addEventListener("click", detener);
+
+    elCodigo.addEventListener("keydown", (ev) => {
+      if ((ev.ctrlKey || ev.metaKey) && ev.key === "Enter") {
+        ev.preventDefault();
+        ejecutarCodigo();
+      }
+    });
+
+    construirTeclado88();
+    cargarEjemplos();
+  </script>
+</body>
+</html>
