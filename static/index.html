@@ -6,24 +6,26 @@
   <title>Bazilio Piano Studio</title>
   <style>
     :root {
-      --bg: #0b101b;
+      --bg: #070b14;
       --bg-grad-1: rgba(16, 185, 129, 0.14);
-      --bg-grad-2: rgba(56, 189, 248, 0.13);
-      --surface: #131b2e;
-      --surface-2: #19233b;
-      --surface-3: #0d1424;
+      --bg-grad-2: rgba(56, 189, 248, 0.14);
+      --bg-grad-3: rgba(168, 85, 247, 0.1);
+      --surface: #11192b;
+      --surface-2: #18233a;
+      --surface-3: #0a101d;
       --border: rgba(148, 163, 184, 0.16);
-      --border-strong: rgba(148, 163, 184, 0.28);
+      --border-strong: rgba(148, 163, 184, 0.3);
       --text: #f8fafc;
       --text-soft: #cbd5e1;
       --muted: #94a3b8;
       --primary: #10b981;
-      --primary-2: #06b6d4;
-      --primary-glow: rgba(16, 185, 129, 0.35);
+      --cyan: #06b6d4;
+      --sky: #38bdf8;
+      --amber: #f59e0b;
+      --violet: #a855f7;
       --danger: #f43f5e;
       --danger-bg: rgba(244, 63, 94, 0.14);
-      --warning: #f59e0b;
-      --radius-lg: 22px;
+      --radius-lg: 20px;
       --radius-md: 14px;
       --radius-sm: 10px;
       --shadow-card: 0 18px 40px rgba(2, 6, 23, 0.48);
@@ -39,8 +41,9 @@
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
       background-color: var(--bg);
       background-image:
-        radial-gradient(circle at 12% 8%, var(--bg-grad-1), transparent 40%),
-        radial-gradient(circle at 88% 12%, var(--bg-grad-2), transparent 42%);
+        radial-gradient(circle at 10% 8%, var(--bg-grad-1), transparent 40%),
+        radial-gradient(circle at 90% 10%, var(--bg-grad-2), transparent 42%),
+        radial-gradient(circle at 75% 92%, var(--bg-grad-3), transparent 45%);
       background-attachment: fixed;
       color: var(--text);
       min-height: 100vh;
@@ -49,16 +52,16 @@
     }
 
     .app-shell {
-      max-width: 1440px;
+      max-width: 1520px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
     }
 
-    /* App Store / Play Store style compact top app bar */
+    /* Top App Store / Play Store Header */
     .app-bar {
-      background: rgba(19, 27, 46, 0.88);
+      background: rgba(17, 25, 43, 0.88);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--border);
@@ -79,9 +82,9 @@
     }
 
     .app-icon {
-      width: 46px;
-      height: 46px;
-      border-radius: 14px;
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
       background: linear-gradient(135deg, #10b981 0%, #06b6d4 55%, #3b82f6 100%);
       display: flex;
       align-items: center;
@@ -91,14 +94,23 @@
     }
 
     .app-icon svg {
-      width: 24px;
-      height: 24px;
+      width: 22px;
+      height: 22px;
       color: #ffffff;
+    }
+
+    .app-icon.spinning svg {
+      animation: spinSlow 2.4s linear infinite;
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
     }
 
     .brand-info h1 {
       font-size: 1.12rem;
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: -0.02em;
       display: flex;
       align-items: center;
@@ -106,19 +118,19 @@
     }
 
     .brand-badge {
-      font-size: 0.68rem;
+      font-size: 0.67rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       background: rgba(16, 185, 129, 0.16);
       color: #6ee7b7;
-      border: 1px solid rgba(16, 185, 129, 0.32);
+      border: 1px solid rgba(16, 185, 129, 0.34);
       padding: 2px 8px;
       border-radius: 999px;
     }
 
     .brand-info p {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--muted);
     }
 
@@ -136,7 +148,7 @@
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 6px 12px;
+      padding: 5px 12px;
       font-size: 0.78rem;
       font-weight: 600;
       color: var(--text-soft);
@@ -150,14 +162,14 @@
       box-shadow: 0 0 8px var(--primary);
     }
 
-    .status-chip.error .status-dot {
+    .stat-chip.error .status-dot {
       background: var(--danger);
       box-shadow: 0 0 8px var(--danger);
     }
 
-    .status-chip.playing .status-dot {
-      background: #38bdf8;
-      box-shadow: 0 0 10px #38bdf8;
+    .stat-chip.playing .status-dot {
+      background: var(--sky);
+      box-shadow: 0 0 10px var(--sky);
       animation: pulse 1s ease-in-out infinite;
     }
 
@@ -166,25 +178,25 @@
       50% { transform: scale(1.35); opacity: 0.65; }
     }
 
-    /* Transport & Studio Controls Bar */
+    /* Transport & Downloads Bar */
     .transport-bar {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 12px 16px;
+      padding: 10px 16px;
       box-shadow: var(--shadow-card);
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px;
     }
 
     .transport-left,
     .transport-right {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
@@ -195,12 +207,12 @@
       background: var(--surface-3);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 4px 10px;
+      padding: 3px 10px;
     }
 
     .picker-wrap label {
-      font-size: 0.75rem;
-      font-weight: 600;
+      font-size: 0.73rem;
+      font-weight: 700;
       color: var(--muted);
       text-transform: uppercase;
       letter-spacing: 0.04em;
@@ -210,15 +222,16 @@
       background: transparent;
       color: var(--text);
       border: none;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 600;
       padding: 6px 4px;
       outline: none;
       cursor: pointer;
-      min-width: 170px;
+      min-width: 165px;
     }
 
-    select#ejemplos option {
+    select#ejemplos option,
+    select#quick-instrumento option {
       background: #0f172a;
       color: #f8fafc;
     }
@@ -227,11 +240,11 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 7px;
       border: 1px solid transparent;
       border-radius: 12px;
-      padding: 9px 16px;
-      font-size: 0.86rem;
+      padding: 8px 14px;
+      font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
       text-decoration: none;
@@ -245,14 +258,14 @@
     }
 
     .btn svg {
-      width: 16px;
-      height: 16px;
+      width: 15px;
+      height: 15px;
       flex-shrink: 0;
     }
 
     .btn-primary {
       background: linear-gradient(135deg, #10b981 0%, #06b6d4 100%);
-      color: #041311;
+      color: #031512;
       font-weight: 700;
       box-shadow: 0 8px 20px rgba(16, 185, 129, 0.28);
     }
@@ -265,7 +278,7 @@
     .btn-play {
       background: #2563eb;
       color: #ffffff;
-      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.3);
     }
 
     .btn-play:hover:not(:disabled) {
@@ -290,10 +303,32 @@
       border-color: var(--border);
     }
 
-    .btn-download:hover:not(.disabled) {
-      border-color: var(--primary-2);
+    .btn-download:hover:not(.disabled):not(:disabled) {
+      border-color: var(--cyan);
       color: #ffffff;
       background: rgba(6, 182, 212, 0.14);
+    }
+
+    .btn-mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--surface-2);
+      color: var(--text-soft);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-mini:hover {
+      border-color: var(--cyan);
+      color: #ffffff;
+      background: rgba(6, 182, 212, 0.16);
     }
 
     .btn:disabled,
@@ -302,11 +337,11 @@
       pointer-events: none;
     }
 
-    /* Main Workspace Layout */
+    /* Main Workspace Grid */
     .workspace {
       display: grid;
-      grid-template-columns: minmax(320px, 430px) minmax(0, 1fr);
-      gap: 16px;
+      grid-template-columns: minmax(340px, 470px) minmax(0, 1fr);
+      gap: 14px;
       align-items: stretch;
     }
 
@@ -318,16 +353,18 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      min-width: 0;
     }
 
     .card-header {
-      padding: 13px 18px;
+      padding: 12px 16px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 10px;
-      background: rgba(25, 35, 59, 0.55);
+      background: rgba(24, 35, 58, 0.6);
     }
 
     .card-title {
@@ -340,11 +377,22 @@
     }
 
     .card-subtitle {
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: var(--muted);
     }
 
-    /* Code Editor & Console */
+    .filename-chip {
+      font-family: ui-monospace, monospace;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #67e8f9;
+      background: rgba(6, 182, 212, 0.14);
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    /* Editor & Studio Rack */
     .editor-body {
       padding: 14px;
       display: flex;
@@ -353,72 +401,287 @@
       flex: 1;
     }
 
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .title-row label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    input.field-input {
+      flex: 1;
+      min-width: 0;
+      background: var(--surface-3);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 0.83rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input.field-input:focus {
+      border-color: var(--cyan);
+    }
+
+    .studio-rack {
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .rack-controls {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .rack-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .rack-item label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .rack-inline {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    select#quick-instrumento,
+    input#quick-tempo {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 8px;
+      font-size: 0.8rem;
+      outline: none;
+      min-width: 0;
+    }
+
+    select#quick-instrumento {
+      flex: 1;
+    }
+
+    input#quick-tempo {
+      width: 74px;
+    }
+
+    .quick-piano-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .quick-piano-title {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-soft);
+    }
+
+    .legend-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 0.68rem;
+      font-weight: 700;
+    }
+
+    .legend-natural {
+      color: #e2e8f0;
+      background: rgba(148, 163, 184, 0.16);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .legend-flat {
+      color: #7dd3fc;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .legend-sharp {
+      color: #fcd34d;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .octave-bar {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .octave-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 3px 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .octave-btn.active {
+      background: linear-gradient(135deg, #10b981, #06b6d4);
+      color: #031512;
+      border-color: transparent;
+    }
+
+    .piano-keys-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .key-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .key-accidentals {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+    }
+
+    .key-flat,
+    .key-sharp,
+    .key-btn {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: ui-monospace, monospace;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, filter 0.12s ease;
+    }
+
+    .key-flat,
+    .key-sharp {
+      font-size: 0.65rem;
+      padding: 3px 1px;
+    }
+
+    .key-flat {
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.28);
+    }
+
+    .key-sharp {
+      background: rgba(245, 158, 11, 0.14);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.28);
+    }
+
+    .key-btn {
+      background: #e2e8f0;
+      color: #0f172a;
+      font-size: 0.74rem;
+      padding: 7px 2px;
+    }
+
+    .key-flat:disabled,
+    .key-sharp:disabled,
+    .key-btn:disabled {
+      opacity: 0.24;
+      cursor: default;
+    }
+
+    .key-flat:hover:not(:disabled),
+    .key-sharp:hover:not(:disabled),
+    .key-btn:hover:not(:disabled) {
+      filter: brightness(1.12);
+      transform: translateY(-1px);
+    }
+
+    .editor-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .editor-label-row label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-soft);
+    }
+
     textarea#codigo {
       width: 100%;
-      min-height: 290px;
+      min-height: 205px;
       flex: 1;
       resize: vertical;
       background: var(--surface-3);
       color: #e2e8f0;
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 14px;
+      padding: 12px;
       font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.85rem;
-      line-height: 1.55;
+      font-size: 0.83rem;
+      line-height: 1.5;
       outline: none;
       tab-size: 4;
       transition: border-color 0.15s ease;
     }
 
     textarea#codigo:focus {
-      border-color: var(--primary-2);
+      border-color: var(--cyan);
     }
 
-    .entrada-row {
+    .editor-meta {
       display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .entrada-row label {
-      font-size: 0.75rem;
+      justify-content: space-between;
+      font-size: 0.72rem;
       color: var(--muted);
-      font-weight: 600;
-      white-space: nowrap;
-    }
-
-    input#entrada {
-      flex: 1;
-      background: var(--surface-3);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 7px 10px;
-      font-family: ui-monospace, monospace;
-      font-size: 0.82rem;
-      outline: none;
-    }
-
-    input#entrada:focus {
-      border-color: var(--primary-2);
     }
 
     .consola-box {
-      background: #070b14;
+      background: #060a13;
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 12px 14px;
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
     }
 
     .consola-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 700;
       letter-spacing: 0.05em;
       text-transform: uppercase;
@@ -427,12 +690,12 @@
 
     pre#salida {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: #86efac;
       white-space: pre-wrap;
       word-break: break-word;
-      min-height: 22px;
-      max-height: 130px;
+      min-height: 20px;
+      max-height: 110px;
       overflow-y: auto;
     }
 
@@ -442,8 +705,8 @@
       border: 1px solid rgba(244, 63, 94, 0.45);
       color: #fecdd3;
       border-radius: var(--radius-sm);
-      padding: 10px 12px;
-      font-size: 0.83rem;
+      padding: 9px 11px;
+      font-size: 0.81rem;
       font-weight: 500;
       white-space: pre-wrap;
       word-break: break-word;
@@ -453,14 +716,54 @@
       display: block;
     }
 
-    /* Piano Roll + 88-Key Studio */
+    /* Segmented Tabs Visualizer */
+    .tabs {
+      display: inline-flex;
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 3px;
+      gap: 3px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-radius: 9px;
+      padding: 6px 12px;
+      font-size: 0.79rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--surface-2);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+
     .studio-body {
       padding: 14px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
       flex: 1;
       min-width: 0;
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .tab-panel.active {
+      display: flex;
     }
 
     .canales-leyenda {
@@ -468,7 +771,7 @@
       flex-wrap: wrap;
       gap: 8px;
       align-items: center;
-      min-height: 28px;
+      min-height: 26px;
     }
 
     .canal-pill {
@@ -479,7 +782,7 @@
       border: 1px solid var(--border);
       border-radius: 999px;
       padding: 4px 11px;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 600;
       color: var(--text-soft);
     }
@@ -496,11 +799,12 @@
       border-radius: var(--radius-md);
       overflow-x: auto;
       overflow-y: auto;
-      max-height: 360px;
-      min-height: 220px;
+      max-height: 410px;
+      min-height: 260px;
       position: relative;
       display: flex;
       align-items: stretch;
+      flex: 1;
     }
 
     svg#rollo {
@@ -514,20 +818,199 @@
     }
 
     svg#rollo rect.nota-rollo.sonando {
-      filter: brightness(1.38) drop-shadow(0 0 6px rgba(255, 255, 255, 0.55));
+      filter: brightness(1.38) drop-shadow(0 0 6px rgba(255, 255, 255, 0.6));
       stroke: #ffffff;
       stroke-width: 1.5;
     }
 
-    .rollo-vacio {
-      margin: auto;
-      padding: 28px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.86rem;
+    /* Sheet / Partitura Viewer */
+    .viewer-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      border-radius: 12px;
     }
 
-    /* 88-Key Interactive Piano */
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .zoom-badge {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-soft);
+      min-width: 44px;
+      text-align: center;
+    }
+
+    .sheet-viewport {
+      background: #080d18;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      min-height: 320px;
+      max-height: 410px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      flex: 1;
+    }
+
+    .sheet-viewport:active {
+      cursor: grabbing;
+    }
+
+    .sheet-stage {
+      transform-origin: center center;
+      transition: transform 0.05s linear;
+    }
+
+    .sheet-image {
+      max-width: 100%;
+      max-height: 390px;
+      background: #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .placeholder-box {
+      background: #080d18;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      min-height: 260px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      gap: 8px;
+      flex: 1;
+    }
+
+    /* Compases Inspector */
+    .measures-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+      max-height: 410px;
+      padding-right: 4px;
+    }
+
+    .inspector-summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .measures-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+      gap: 10px;
+    }
+
+    .measure-card {
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .measure-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-soft);
+    }
+
+    .measure-notes {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .note-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 4px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .note-tile:hover {
+      border-color: var(--cyan);
+    }
+
+    .note-tile.is-sharp {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    .note-tile.is-flat {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .note-name {
+      font-family: ui-monospace, monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .note-meta {
+      font-size: 0.65rem;
+      color: var(--muted);
+    }
+
+    /* LilyPond Tab */
+    .ly-viewer {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .ly-pre {
+      background: #060a13;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      color: #cbd5e1;
+      font-family: ui-monospace, monospace;
+      font-size: 0.8rem;
+      overflow: auto;
+      max-height: 365px;
+      flex: 1;
+      white-space: pre;
+    }
+
+    /* Full 88-Key Interactive Piano */
     .piano-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -544,38 +1027,38 @@
       gap: 10px;
       padding: 10px 18px;
       border-bottom: 1px solid var(--border);
-      background: rgba(25, 35, 59, 0.55);
+      background: rgba(24, 35, 58, 0.6);
     }
 
     .piano-nota-actual {
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       font-weight: 600;
       color: #6ee7b7;
       background: rgba(16, 185, 129, 0.14);
-      border: 1px solid rgba(16, 185, 129, 0.28);
+      border: 1px solid rgba(16, 185, 129, 0.3);
       padding: 4px 12px;
       border-radius: 999px;
-      min-width: 120px;
+      min-width: 130px;
       text-align: center;
     }
 
     .piano-scroll {
       overflow-x: auto;
-      padding: 14px 16px 18px;
+      padding: 12px 16px 16px;
       background: linear-gradient(180deg, #0b101c 0%, #070a12 100%);
     }
 
     #teclado {
       position: relative;
-      height: 156px;
-      min-width: 1144px; /* 52 white keys * 22px */
+      height: 152px;
+      min-width: 1144px;
       width: 100%;
       user-select: none;
       touch-action: manipulation;
       background: #05070d;
       border-radius: 0 0 12px 12px;
       padding-top: 6px;
-      box-shadow: inset 0 6px 12px rgba(0, 0, 0, 0.7);
+      box-shadow: inset 0 6px 12px rgba(0, 0, 0, 0.72);
     }
 
     .tecla {
@@ -589,7 +1072,7 @@
     }
 
     .tecla.blanca {
-      height: 144px;
+      height: 140px;
       background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 78%, #cbd5e1 100%);
       border: 1px solid #475569;
       border-top: none;
@@ -614,7 +1097,7 @@
     }
 
     .tecla.negra {
-      height: 92px;
+      height: 90px;
       background: linear-gradient(180deg, #334155 0%, #0f172a 70%, #020617 100%);
       border: 1px solid #020617;
       border-radius: 0 0 5px 5px;
@@ -634,61 +1117,93 @@
       transform: translateY(2px);
     }
 
-    /* Collapsible LilyPond Inspector */
-    details.lily-panel {
+    /* Fullscreen Modal for Sheet Music */
+    .sheet-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.86);
+      backdrop-filter: blur(10px);
+      display: none;
+      flex-direction: column;
+      padding: 20px;
+      z-index: 90;
+      gap: 12px;
+    }
+
+    .sheet-modal.open {
+      display: flex;
+    }
+
+    .sheet-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      overflow: hidden;
+      border-radius: var(--radius-md);
+      padding: 10px 16px;
     }
 
-    details.lily-panel summary {
-      padding: 12px 18px;
-      cursor: pointer;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--text-soft);
-      list-style: none;
+    .sheet-modal-body {
+      flex: 1;
+      min-height: 0;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: rgba(25, 35, 59, 0.4);
     }
 
-    details.lily-panel pre {
-      padding: 14px 18px;
-      background: #070b14;
-      color: #cbd5e1;
-      font-family: ui-monospace, monospace;
-      font-size: 0.79rem;
-      overflow-x: auto;
-      max-height: 220px;
-      border-top: 1px solid var(--border);
+    .sheet-modal-body .sheet-viewport {
+      max-height: none;
+      width: 100%;
     }
 
-    @media (max-width: 980px) {
+    .sheet-modal-body .sheet-image {
+      max-height: 82vh;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 1024px) {
       .workspace {
         grid-template-columns: 1fr;
       }
-
-      textarea#codigo {
-        min-height: 220px;
-      }
     }
 
-    @media (max-width: 600px) {
+    @media (max-width: 640px) {
       body {
         padding: 10px;
       }
 
-      .app-bar,
-      .transport-bar {
-        padding: 10px 12px;
+      .rack-controls {
+        grid-template-columns: 1fr;
       }
 
       .btn {
-        padding: 8px 12px;
-        font-size: 0.82rem;
+        padding: 7px 11px;
+        font-size: 0.8rem;
       }
     }
   </style>
@@ -698,7 +1213,7 @@
     <!-- Barra superior estilo App Store / Play Store -->
     <header class="app-bar">
       <div class="brand">
-        <div class="app-icon" aria-hidden="true">
+        <div class="app-icon" id="brand-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M9 18V5l12-2v13"></path>
             <circle cx="6" cy="18" r="3"></circle>
@@ -706,8 +1221,8 @@
           </svg>
         </div>
         <div class="brand-info">
-          <h1>Bazilio Piano Studio <span class="brand-badge">Pro 88</span></h1>
-          <p>Compilador musical, rollo multicanal y sintetizador Web Audio</p>
+          <h1>Bazilio Studio <span class="brand-badge">Piano 88</span></h1>
+          <p>Compilador musical ANTLR4 · Rollo SVG, Partitura LilyPond y Web Audio</p>
         </div>
       </div>
 
@@ -721,7 +1236,7 @@
       </div>
     </header>
 
-    <!-- Barra de transporte y acciones -->
+    <!-- Barra de transporte, ejemplos y descargas -->
     <section class="transport-bar" aria-label="Controles de composición y reproducción">
       <div class="transport-left">
         <div class="picker-wrap">
@@ -754,41 +1269,101 @@
       </div>
 
       <div class="transport-right">
+        <button id="descargar-bzl" class="btn btn-download" type="button" title="Descargar código Bazilio (.bzl)">
+          .bzl
+        </button>
         <a id="descargar-mid" class="btn btn-download disabled" download="composicion.mid" aria-disabled="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-            <polyline points="7 10 12 15 17 10"></polyline>
-            <line x1="12" y1="15" x2="12" y2="3"></line>
-          </svg>
           Descargar .mid
         </a>
         <a id="descargar-ly" class="btn btn-download disabled" download="composicion.ly" aria-disabled="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-            <polyline points="14 2 14 8 20 8"></polyline>
-          </svg>
           Descargar .ly
+        </a>
+        <a id="descargar-pdf" class="btn btn-download disabled" download="composicion.pdf" aria-disabled="true">
+          PDF
         </a>
       </div>
     </section>
 
-    <!-- Área principal: Editor + Rollo de piano -->
+    <!-- Área principal: Estudio de Composición + Visualizador -->
     <main class="workspace">
-      <section class="card" aria-label="Editor de código Bazilio">
+      <!-- Panel Izquierdo: Editor + Herramientas rápidas + Consola -->
+      <section class="card" aria-label="Estudio de composición">
         <div class="card-header">
-          <div class="card-title">Editor Bazilio (.bzl)</div>
-          <span class="card-subtitle">Ctrl + Enter para ejecutar</span>
+          <div class="card-title">Estudio de Composición</div>
+          <span class="filename-chip" id="filename-chip">MiMelodia.bzl</span>
         </div>
+
         <div class="editor-body">
+          <div class="title-row">
+            <label for="archivo">Título:</label>
+            <input id="archivo" class="field-input" type="text" placeholder="ej. MiMelodia" value="dos_manos">
+          </div>
+
+          <!-- Rack rápido: Instrumento, Tempo y Teclado de inserción -->
+          <div class="studio-rack">
+            <div class="rack-controls">
+              <div class="rack-item">
+                <label for="quick-instrumento">Instrumento rápido</label>
+                <div class="rack-inline">
+                  <select id="quick-instrumento">
+                    <option value="piano">Piano (0)</option>
+                    <option value="violin">Violín (40)</option>
+                    <option value="flauta">Flauta (73)</option>
+                    <option value="guitarra">Guitarra acústica (24)</option>
+                    <option value="bajo">Bajo acústico (32)</option>
+                    <option value="chelo">Chelo (42)</option>
+                    <option value="arpa">Arpa (46)</option>
+                    <option value="trompeta">Trompeta (56)</option>
+                    <option value="saxofon">Saxofón (65)</option>
+                    <option value="clarinete">Clarinete (71)</option>
+                    <option value="organo">Órgano (19)</option>
+                    <option value="marimba">Marimba (12)</option>
+                  </select>
+                  <button id="btn-ins-instrumento" type="button" class="btn-mini">+ Insertar</button>
+                </div>
+              </div>
+
+              <div class="rack-item">
+                <label for="quick-tempo">Tempo (20–300)</label>
+                <div class="rack-inline">
+                  <input type="number" id="quick-tempo" min="20" max="300" value="120">
+                  <button id="btn-ins-tempo" type="button" class="btn-mini">+ Insertar</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="quick-piano-header">
+              <span class="quick-piano-title">Inserción rápida de notas</span>
+              <div class="legend-pills">
+                <span class="legend-natural">Natural</span>
+                <span class="legend-flat">Bemol (b)</span>
+                <span class="legend-sharp">Sostenido (#)</span>
+              </div>
+            </div>
+
+            <div class="octave-bar" id="octave-bar"></div>
+            <div class="piano-keys-grid" id="piano-keys"></div>
+          </div>
+
+          <div class="editor-label-row">
+            <label for="codigo">Código Bazilio (.bzl)</label>
+            <button id="btn-copiar-codigo" type="button" class="btn-mini">Copiar código</button>
+          </div>
+
           <textarea id="codigo" spellcheck="false" aria-label="Código fuente Bazilio">Main |:
     <w> "Hola desde Bazilio"
     tempo 120
     (:) { C4 E4 G4 C5 }
 :|</textarea>
 
-          <div class="entrada-row">
+          <div class="editor-meta">
+            <span id="editor-stats">0 líneas · 0 caracteres</span>
+            <span>Ctrl + Enter para ejecutar</span>
+          </div>
+
+          <div class="title-row">
             <label for="entrada">Entrada (&lt;?&gt;):</label>
-            <input id="entrada" type="text" placeholder="Enteros separados por espacio (opcional)">
+            <input id="entrada" class="field-input" type="text" placeholder="Enteros separados por espacio (opcional)">
           </div>
 
           <div class="consola-box">
@@ -802,15 +1377,69 @@
         </div>
       </section>
 
-      <section class="card" aria-label="Rollo de piano multicanal">
+      <!-- Panel Derecho: Pestañas Rollo / Partitura / Compases / .ly -->
+      <section class="card" aria-label="Visualización musical">
         <div class="card-header">
-          <div class="card-title">Rollo de piano</div>
-          <span class="card-subtitle" id="rollo-resumen">Ejecuta un programa para visualizar sus notas</span>
+          <div>
+            <div class="card-title">Escucha y Visualiza</div>
+            <span class="card-subtitle" id="rollo-resumen">Ejecuta un programa para visualizar sus notas</span>
+          </div>
+
+          <div class="tabs" role="tablist">
+            <button type="button" class="tab-btn active" data-tab="rollo">Rollo</button>
+            <button type="button" class="tab-btn" data-tab="partitura">Partitura</button>
+            <button type="button" class="tab-btn" data-tab="compases">Compases</button>
+            <button type="button" class="tab-btn" data-tab="ly">.ly</button>
+          </div>
         </div>
+
         <div class="studio-body">
-          <div id="leyenda-canales" class="canales-leyenda"></div>
-          <div class="rollo-container" id="rollo-container">
-            <svg id="rollo" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rollo de piano SVG"></svg>
+          <!-- Pestaña 1: Rollo de piano SVG -->
+          <div class="tab-panel active" id="tab-rollo">
+            <div id="leyenda-canales" class="canales-leyenda"></div>
+            <div class="rollo-container" id="rollo-container">
+              <svg id="rollo" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rollo de piano SVG"></svg>
+            </div>
+          </div>
+
+          <!-- Pestaña 2: Partitura LilyPond -->
+          <div class="tab-panel" id="tab-partitura">
+            <div class="viewer-toolbar">
+              <div class="toolbar-group">
+                <button type="button" class="btn-mini" id="btn-zoom-out">−</button>
+                <span class="zoom-badge" id="zoom-label">100%</span>
+                <button type="button" class="btn-mini" id="btn-zoom-in">+</button>
+                <button type="button" class="btn-mini" id="btn-zoom-fit">Ajustar</button>
+                <button type="button" class="btn-mini" id="btn-zoom-100">100%</button>
+              </div>
+              <div class="toolbar-group">
+                <button type="button" class="btn-mini" id="btn-prev-page" style="display: none;">◀</button>
+                <span class="zoom-badge" id="page-label" style="display: none;">1 / 1</span>
+                <button type="button" class="btn-mini" id="btn-next-page" style="display: none;">▶</button>
+                <button type="button" class="btn-mini" id="btn-fullscreen">Ampliar</button>
+              </div>
+            </div>
+            <div id="partitura-box" class="placeholder-box">
+              <p>Ejecuta un programa con notas para renderizar la partitura LilyPond.</p>
+            </div>
+          </div>
+
+          <!-- Pestaña 3: Compases -->
+          <div class="tab-panel" id="tab-compases">
+            <div id="compases-box" class="placeholder-box">
+              <p>Compila una melodía para inspeccionar cada compás, alteración (# / b) y número MIDI.</p>
+            </div>
+          </div>
+
+          <!-- Pestaña 4: Código .ly -->
+          <div class="tab-panel" id="tab-ly">
+            <div class="ly-viewer">
+              <div class="editor-label-row">
+                <span class="card-subtitle" id="lily-estado">Sin contenido</span>
+                <button type="button" class="btn-mini" id="btn-copiar-ly">Copiar .ly</button>
+              </div>
+              <pre class="ly-pre" id="vista-lilypond">Ejecuta un programa con notas para generar la partitura LilyPond.</pre>
+            </div>
           </div>
         </div>
       </section>
@@ -829,40 +1458,62 @@
         <div id="teclado"></div>
       </div>
     </section>
-
-    <!-- Inspector LilyPond -->
-    <details class="lily-panel">
-      <summary>
-        <span>Vista previa de partitura LilyPond (.ly)</span>
-        <span id="lily-estado">Sin contenido</span>
-      </summary>
-      <pre id="vista-lilypond">Ejecuta un programa con notas para generar la partitura LilyPond.</pre>
-    </details>
   </div>
+
+  <!-- Modal pantalla completa de partitura -->
+  <div class="sheet-modal" id="sheet-modal" role="dialog" aria-modal="true" aria-label="Partitura ampliada">
+    <div class="sheet-modal-header">
+      <div class="card-title">Partitura LilyPond · Vista ampliada</div>
+      <div class="toolbar-group">
+        <button type="button" class="btn-mini" id="modal-zoom-out">−</button>
+        <button type="button" class="btn-mini" id="modal-zoom-in">+</button>
+        <button type="button" class="btn-mini" id="modal-zoom-100">100%</button>
+        <button type="button" class="btn-mini" id="modal-cerrar" style="border-color: rgba(244,63,94,0.5); color: #fda4af;">Cerrar</button>
+      </div>
+    </div>
+    <div class="sheet-modal-body" id="modal-body"></div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
     const COLORES = [
-      "#10b981", // Canal 1: Esmeralda
-      "#38bdf8", // Canal 2: Azul cielo
-      "#f59e0b", // Canal 3: Ámbar
-      "#a855f7", // Canal 4: Violeta
-      "#f43f5e", // Canal 5: Coral
-      "#22d3ee", // Canal 6: Cian
-      "#84cc16", // Canal 7: Lima
-      "#fb923c"  // Canal 8: Naranja
+      "#10b981", // Canal 1
+      "#38bdf8", // Canal 2
+      "#f59e0b", // Canal 3
+      "#a855f7", // Canal 4
+      "#f43f5e", // Canal 5
+      "#22d3ee", // Canal 6
+      "#84cc16", // Canal 7
+      "#fb923c"  // Canal 8
     ];
 
     const NOMBRES_SEMITONO = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
     const NEGRAS_SET = new Set([1, 3, 6, 8, 10]);
 
+    const TECLAS_RAPIDAS = [
+      { nota: "C", sharp: "C#", flat: null },
+      { nota: "D", sharp: "D#", flat: "Db" },
+      { nota: "E", sharp: null, flat: "Eb" },
+      { nota: "F", sharp: "F#", flat: null },
+      { nota: "G", sharp: "G#", flat: "Gb" },
+      { nota: "A", sharp: "A#", flat: "Ab" },
+      { nota: "B", sharp: null, flat: "Bb" }
+    ];
+
     const elEjemplos = document.getElementById("ejemplos");
+    const elArchivo = document.getElementById("archivo");
+    const elFilenameChip = document.getElementById("filename-chip");
     const elCodigo = document.getElementById("codigo");
+    const elEditorStats = document.getElementById("editor-stats");
     const elEntrada = document.getElementById("entrada");
     const elBtnEjecutar = document.getElementById("btn-ejecutar");
     const elBtnReproducir = document.getElementById("btn-reproducir");
     const elBtnDetener = document.getElementById("btn-detener");
+    const elDescargarBzl = document.getElementById("descargar-bzl");
     const elDescargarMid = document.getElementById("descargar-mid");
     const elDescargarLy = document.getElementById("descargar-ly");
+    const elDescargarPdf = document.getElementById("descargar-pdf");
     const elSalida = document.getElementById("salida");
     const elError = document.getElementById("error");
     const elConsolaMeta = document.getElementById("consola-meta");
@@ -873,11 +1524,16 @@
     const elNotaActiva = document.getElementById("nota-activa");
     const elVistaLy = document.getElementById("vista-lilypond");
     const elLyEstado = document.getElementById("lily-estado");
+    const elPartituraBox = document.getElementById("partitura-box");
+    const elCompasesBox = document.getElementById("compases-box");
     const elChipEstado = document.getElementById("chip-estado");
     const elTextoEstado = document.getElementById("texto-estado");
+    const elBrandIcon = document.getElementById("brand-icon");
     const elChipTempo = document.getElementById("chip-tempo");
     const elChipNotas = document.getElementById("chip-notas");
+    const elToast = document.getElementById("toast");
 
+    let octavaActiva = 4;
     let ultimoResultado = null;
     let listaEjemplos = [];
     let audioCtx = null;
@@ -886,7 +1542,19 @@
     let rafPlayhead = null;
     let urlMidActual = null;
     let urlLyActual = null;
+    let urlPdfActual = null;
+    let toastTimer = null;
     const teclasPorMidi = new Map();
+
+    const estadoVisor = {
+      tab: "rollo",
+      paginasPng: [],
+      paginaActual: 0,
+      zoom: 1,
+      panX: 0,
+      panY: 0,
+      modalAbierto: false
+    };
 
     const nombreMidi = (midi) => {
       const octava = Math.floor(midi / 12) - 1;
@@ -895,11 +1563,128 @@
 
     const frecuencia = (midi) => 440 * Math.pow(2, (midi - 69) / 12);
 
+    function mostrarToast(msg) {
+      elToast.textContent = msg;
+      elToast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => elToast.classList.remove("show"), 2400);
+    }
+
     function fijarEstado(texto, modo = "normal") {
       elTextoEstado.textContent = texto;
       elChipEstado.classList.remove("error", "playing");
+      elBrandIcon.classList.toggle("spinning", modo === "playing");
       if (modo === "error") elChipEstado.classList.add("error");
       if (modo === "playing") elChipEstado.classList.add("playing");
+    }
+
+    function sanitizarTitulo(valor) {
+      let crudo = (valor || "").trim();
+      if (crudo.toLowerCase().endsWith(".bzl")) crudo = crudo.slice(0, -4);
+      const sinAcentos = crudo.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      const limpio = sinAcentos.replace(/[^A-Za-z0-9_-]+/g, "_").replace(/^[_-]+|[_-]+$/g, "");
+      return limpio || "MiMelodia";
+    }
+
+    function actualizarNombreArchivo() {
+      const base = sanitizarTitulo(elArchivo.value);
+      elFilenameChip.textContent = `${base}.bzl`;
+      return base;
+    }
+
+    function actualizarMetaEditor() {
+      const val = elCodigo.value;
+      const lineas = val ? val.split(/\r?\n/).length : 0;
+      elEditorStats.textContent = `${lineas} línea${lineas === 1 ? "" : "s"} · ${val.length} caracteres`;
+    }
+
+    function insertarEnEditor(texto) {
+      const inicio = elCodigo.selectionStart ?? elCodigo.value.length;
+      const fin = elCodigo.selectionEnd ?? elCodigo.value.length;
+      elCodigo.value = elCodigo.value.slice(0, inicio) + texto + elCodigo.value.slice(fin);
+      const nuevoPos = inicio + texto.length;
+      elCodigo.focus();
+      elCodigo.setSelectionRange(nuevoPos, nuevoPos);
+      actualizarMetaEditor();
+    }
+
+    function notaExisteEnOctava(notaBase, octava) {
+      if (!notaBase) return false;
+      if (octava === 0) {
+        return notaBase === "A" || notaBase === "A#" || notaBase === "Bb" || notaBase === "B";
+      }
+      if (octava === 8) {
+        return notaBase === "C";
+      }
+      return true;
+    }
+
+    function renderizarTecladoRapido() {
+      const octaveBar = document.getElementById("octave-bar");
+      octaveBar.innerHTML = "";
+      for (let oct = 0; oct <= 8; oct++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "octave-btn" + (oct === octavaActiva ? " active" : "");
+        btn.textContent = `O${oct}`;
+        btn.title = `Octava ${oct}`;
+        btn.addEventListener("click", () => {
+          octavaActiva = oct;
+          renderizarTecladoRapido();
+        });
+        octaveBar.appendChild(btn);
+      }
+
+      const cont = document.getElementById("piano-keys");
+      cont.innerHTML = "";
+      for (const t of TECLAS_RAPIDAS) {
+        const group = document.createElement("div");
+        group.className = "key-group";
+
+        const acc = document.createElement("div");
+        acc.className = "key-accidentals";
+
+        const btnFlat = document.createElement("button");
+        btnFlat.type = "button";
+        btnFlat.className = "key-flat";
+        if (t.flat && notaExisteEnOctava(t.flat, octavaActiva)) {
+          const tok = `${t.flat}${octavaActiva}`;
+          btnFlat.textContent = tok;
+          btnFlat.addEventListener("click", () => insertarEnEditor(`${tok} `));
+        } else {
+          btnFlat.textContent = t.flat ? t.flat : "·";
+          btnFlat.disabled = true;
+        }
+
+        const btnSharp = document.createElement("button");
+        btnSharp.type = "button";
+        btnSharp.className = "key-sharp";
+        if (t.sharp && notaExisteEnOctava(t.sharp, octavaActiva)) {
+          const tok = `${t.sharp}${octavaActiva}`;
+          btnSharp.textContent = tok;
+          btnSharp.addEventListener("click", () => insertarEnEditor(`${tok} `));
+        } else {
+          btnSharp.textContent = t.sharp ? t.sharp : "·";
+          btnSharp.disabled = true;
+        }
+
+        acc.appendChild(btnFlat);
+        acc.appendChild(btnSharp);
+
+        const btnNat = document.createElement("button");
+        btnNat.type = "button";
+        btnNat.className = "key-btn";
+        const tokNat = `${t.nota}${octavaActiva}`;
+        btnNat.textContent = tokNat;
+        btnNat.disabled = !notaExisteEnOctava(t.nota, octavaActiva);
+        if (!btnNat.disabled) {
+          btnNat.addEventListener("click", () => insertarEnEditor(`${tokNat} `));
+        }
+
+        group.appendChild(acc);
+        group.appendChild(btnNat);
+        cont.appendChild(group);
+      }
     }
 
     function construirTeclado88() {
@@ -1000,9 +1785,9 @@
       }
 
       if (todas.length === 0) {
-        elRollo.setAttribute("viewBox", "0 0 600 180");
+        elRollo.setAttribute("viewBox", "0 0 600 200");
         elRollo.setAttribute("width", "100%");
-        elRollo.setAttribute("height", "180");
+        elRollo.setAttribute("height", "200");
         elRolloResumen.textContent = "Sin notas musicales";
         return;
       }
@@ -1025,7 +1810,7 @@
       const PX_FILA = 14;
       const filas = mayor - menor + 1;
       const ancho = Math.max(640, MARGEN + finTotal * PX_TIEMPO + 32);
-      const alto = Math.max(180, filas * PX_FILA + 20);
+      const alto = Math.max(200, filas * PX_FILA + 20);
 
       elRollo.setAttribute("viewBox", `0 0 ${ancho} ${alto}`);
       elRollo.setAttribute("width", String(ancho));
@@ -1033,7 +1818,6 @@
 
       const NS = "http://www.w3.org/2000/svg";
 
-      // Líneas horizontales y etiquetas de octavas (sin usar <rect>)
       for (let midi = menor; midi <= mayor; midi++) {
         const y = (mayor - midi) * PX_FILA + 10;
         const linea = document.createElementNS(NS, "line");
@@ -1057,7 +1841,6 @@
         }
       }
 
-      // Líneas verticales de tiempo
       for (let t = 0; t <= finTotal; t++) {
         const x = MARGEN + t * PX_TIEMPO;
         const vline = document.createElementNS(NS, "line");
@@ -1070,7 +1853,6 @@
         elRollo.appendChild(vline);
       }
 
-      // Rectángulos de notas: exactamente un <rect> por nota
       for (const e of todas) {
         const r = document.createElementNS(NS, "rect");
         r.classList.add("nota-rollo");
@@ -1088,7 +1870,6 @@
         elRollo.appendChild(r);
       }
 
-      // Cabezal de reproducción (línea SVG)
       const playhead = document.createElementNS(NS, "line");
       playhead.id = "playhead";
       playhead.setAttribute("x1", String(MARGEN));
@@ -1100,7 +1881,6 @@
       playhead.setAttribute("opacity", "0");
       elRollo.appendChild(playhead);
 
-      // Leyenda por canal
       for (const c of canales) {
         if (!c.eventos || c.eventos.length === 0) continue;
         const pill = document.createElement("div");
@@ -1117,6 +1897,197 @@
       }
 
       elRolloResumen.textContent = `${todas.length} notas en ${canales.length} canal(es)`;
+    }
+
+    function renderizarCompases(canales, tempo) {
+      if (!canales || canales.length === 0) {
+        elCompasesBox.className = "placeholder-box";
+        elCompasesBox.innerHTML = "<p>Compila una melodía para inspeccionar cada compás, alteración (# / b) y número MIDI.</p>";
+        return;
+      }
+
+      let totalNotas = 0;
+      let totalAlteradas = 0;
+      let totalCompases = 0;
+      const secciones = [];
+
+      for (const c of canales) {
+        const eventos = [...(c.eventos || [])].sort((a, b) => a.inicio - b.inicio);
+        if (eventos.length === 0) continue;
+        totalNotas += eventos.length;
+
+        const compases = [];
+        for (let i = 0; i < eventos.length; i += 4) {
+          compases.push(eventos.slice(i, i + 4));
+        }
+        totalCompases += compases.length;
+
+        const cardsHtml = compases.map((compas, idx) => {
+          const tiles = compas.map((ev) => {
+            const nombre = nombreMidi(ev.midi);
+            const esSostenido = nombre.includes("#");
+            if (esSostenido) totalAlteradas++;
+            const cls = esSostenido ? "is-sharp" : "";
+            return `
+              <div class="note-tile ${cls}" data-midi="${ev.midi}" title="MIDI ${ev.midi} · Tiempo ${ev.inicio}">
+                <span class="note-name">${nombre}</span>
+                <span class="note-meta">MIDI ${ev.midi}</span>
+                <span class="note-meta">t=${ev.inicio}</span>
+              </div>
+            `;
+          }).join("");
+
+          return `
+            <div class="measure-card">
+              <div class="measure-title">
+                <span>Canal ${c.canal} · Compás ${idx + 1}</span>
+                <span>${tempo || 120} BPM</span>
+              </div>
+              <div class="measure-notes">${tiles}</div>
+            </div>
+          `;
+        }).join("");
+
+        secciones.push(cardsHtml);
+      }
+
+      elCompasesBox.className = "measures-wrap";
+      elCompasesBox.innerHTML = `
+        <div class="inspector-summary">
+          <span class="stat-chip">${totalNotas} notas</span>
+          <span class="stat-chip">${totalAlteradas} alteradas (#)</span>
+          <span class="stat-chip">${totalCompases} compases</span>
+        </div>
+        <div class="measures-grid">${secciones.join("")}</div>
+      `;
+
+      for (const tile of elCompasesBox.querySelectorAll(".note-tile")) {
+        tile.addEventListener("click", () => {
+          tocarTeclaManual(Number(tile.dataset.midi));
+        });
+      }
+    }
+
+    function aplicarTransformacionPartitura() {
+      const targetId = estadoVisor.modalAbierto ? "sheet-stage-modal" : "sheet-stage-active";
+      const stage = document.getElementById(targetId);
+      if (stage) {
+        stage.style.transform = `translate(${estadoVisor.panX}px, ${estadoVisor.panY}px) scale(${estadoVisor.zoom})`;
+      }
+      document.getElementById("zoom-label").textContent = `${Math.round(estadoVisor.zoom * 100)}%`;
+    }
+
+    function conectarPanZoom(viewport) {
+      if (!viewport) return;
+      let arrastrando = false;
+      let startX = 0;
+      let startY = 0;
+      viewport.addEventListener("pointerdown", (e) => {
+        arrastrando = true;
+        startX = e.clientX - estadoVisor.panX;
+        startY = e.clientY - estadoVisor.panY;
+      });
+      window.addEventListener("pointermove", (e) => {
+        if (!arrastrando) return;
+        estadoVisor.panX = e.clientX - startX;
+        estadoVisor.panY = e.clientY - startY;
+        aplicarTransformacionPartitura();
+      });
+      window.addEventListener("pointerup", () => {
+        arrastrando = false;
+      });
+      viewport.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 0.15 : -0.15;
+        estadoVisor.zoom = Math.min(3.5, Math.max(0.4, estadoVisor.zoom + delta));
+        aplicarTransformacionPartitura();
+      }, { passive: false });
+    }
+
+    function renderizarPartitura(mensajeFallback = "") {
+      const btnPrev = document.getElementById("btn-prev-page");
+      const btnNext = document.getElementById("btn-next-page");
+      const pageLabel = document.getElementById("page-label");
+
+      const hayPaginas = estadoVisor.paginasPng.length > 0;
+      if (hayPaginas && estadoVisor.paginasPng.length > 1) {
+        btnPrev.style.display = "inline-flex";
+        btnNext.style.display = "inline-flex";
+        pageLabel.style.display = "inline-block";
+        pageLabel.textContent = `${estadoVisor.paginaActual + 1} / ${estadoVisor.paginasPng.length}`;
+        btnPrev.disabled = estadoVisor.paginaActual === 0;
+        btnNext.disabled = estadoVisor.paginaActual >= estadoVisor.paginasPng.length - 1;
+      } else {
+        btnPrev.style.display = "none";
+        btnNext.style.display = "none";
+        pageLabel.style.display = "none";
+      }
+
+      if (!hayPaginas) {
+        elPartituraBox.className = "placeholder-box";
+        elPartituraBox.innerHTML = `<p>${mensajeFallback || "Ejecuta un programa con notas para renderizar la partitura LilyPond."}</p>`;
+        return;
+      }
+
+      const src = estadoVisor.paginasPng[estadoVisor.paginaActual];
+      elPartituraBox.className = "sheet-viewport";
+      elPartituraBox.innerHTML = `
+        <div class="sheet-stage" id="sheet-stage-active">
+          <img class="sheet-image" src="${src}" alt="Partitura LilyPond">
+        </div>
+      `;
+      conectarPanZoom(elPartituraBox);
+      aplicarTransformacionPartitura();
+    }
+
+    async function cargarPartitura(lilypondText) {
+      estadoVisor.paginasPng = [];
+      estadoVisor.paginaActual = 0;
+      if (urlPdfActual) {
+        URL.revokeObjectURL(urlPdfActual);
+        urlPdfActual = null;
+      }
+      elDescargarPdf.removeAttribute("href");
+      elDescargarPdf.classList.add("disabled");
+      elDescargarPdf.setAttribute("aria-disabled", "true");
+
+      if (!lilypondText) {
+        renderizarPartitura();
+        return;
+      }
+
+      renderizarPartitura("Renderizando partitura con LilyPond...");
+      try {
+        const resp = await fetch("/api/partitura", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ lilypond: lilypondText })
+        });
+        const data = await resp.json();
+        if (data.ok && Array.isArray(data.paginas_png) && data.paginas_png.length > 0) {
+          estadoVisor.paginasPng = data.paginas_png;
+          estadoVisor.zoom = 1;
+          estadoVisor.panX = 0;
+          estadoVisor.panY = 0;
+          renderizarPartitura();
+        } else {
+          renderizarPartitura(data.error || "Partitura no disponible en este entorno (revisa la pestaña .ly).");
+        }
+
+        if (data.pdf_b64) {
+          const bin = atob(data.pdf_b64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          const blobPdf = new Blob([bytes], { type: "application/pdf" });
+          urlPdfActual = URL.createObjectURL(blobPdf);
+          elDescargarPdf.href = urlPdfActual;
+          elDescargarPdf.download = `${actualizarNombreArchivo()}.pdf`;
+          elDescargarPdf.classList.remove("disabled");
+          elDescargarPdf.setAttribute("aria-disabled", "false");
+        }
+      } catch (_) {
+        renderizarPartitura("No se pudo obtener la imagen de la partitura.");
+      }
     }
 
     function actualizarDescargas(data, nombreBase = "composicion") {
@@ -1165,6 +2136,34 @@
       }
     }
 
+    function descargarBzlActual() {
+      const texto = elCodigo.value;
+      if (!texto.trim()) {
+        mostrarToast("Escribe código antes de descargar .bzl");
+        return;
+      }
+      const base = actualizarNombreArchivo();
+      const blob = new Blob([texto], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${base}.bzl`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      mostrarToast(`Descargado ${base}.bzl`);
+    }
+
+    async function copiarTexto(texto, mensaje) {
+      try {
+        await navigator.clipboard.writeText(texto);
+        mostrarToast(mensaje);
+      } catch (_) {
+        mostrarToast("No se pudo copiar al portapapeles");
+      }
+    }
+
     function detener() {
       for (const t of timersActivos) clearTimeout(t);
       timersActivos = [];
@@ -1182,7 +2181,7 @@
           osc.disconnect();
           g.disconnect();
         } catch (_) {
-          // El oscilador ya terminó
+          // El oscilador ya finalizó
         }
       }
       nodosActivos = [];
@@ -1201,7 +2200,7 @@
       if (ultimoResultado && ultimoResultado.ok) {
         fijarEstado("Compilado");
       } else if (ultimoResultado) {
-        fijarEstado("Con error", "error");
+        fijarEstado("Error", "error");
       } else {
         fijarEstado("Listo");
       }
@@ -1221,8 +2220,7 @@
       const rects = Array.from(elRollo.querySelectorAll("rect.nota-rollo"));
       const rectPorClave = new Map();
       for (const r of rects) {
-        const k = `${r.dataset.canal}:${r.dataset.inicio}:${r.dataset.midi}`;
-        rectPorClave.set(k, r);
+        rectPorClave.set(`${r.dataset.canal}:${r.dataset.inicio}:${r.dataset.midi}`, r);
       }
 
       for (const c of ultimoResultado.canales) {
@@ -1308,7 +2306,9 @@
           elChipNotas.textContent = "0 notas";
           elBtnReproducir.disabled = true;
           dibujarRollo([]);
+          renderizarCompases([], 120);
           actualizarDescargas(null);
+          cargarPartitura("");
           return;
         }
 
@@ -1320,10 +2320,12 @@
         fijarEstado("Compilado");
 
         dibujarRollo(canales);
+        renderizarCompases(canales, data.tempo || 120);
         elBtnReproducir.disabled = totalNotas === 0;
 
-        const nombreSeleccionado = elEjemplos.value || "composicion";
-        actualizarDescargas(data, nombreSeleccionado);
+        const nombreBase = actualizarNombreArchivo();
+        actualizarDescargas(data, nombreBase);
+        cargarPartitura(data.lilypond || "");
       } catch (err) {
         fijarEstado("Error de red", "error");
         elConsolaMeta.textContent = "Sin conexión";
@@ -1331,7 +2333,9 @@
         elError.classList.add("visible");
         elBtnReproducir.disabled = true;
         dibujarRollo([]);
+        renderizarCompases([], 120);
         actualizarDescargas(null);
+        cargarPartitura("");
       }
     }
 
@@ -1359,24 +2363,157 @@
 
         const preferido = listaEjemplos.find((e) => e.nombre === "dos_manos") || listaEjemplos[0];
         elEjemplos.value = preferido.nombre;
+        elArchivo.value = preferido.nombre;
         elCodigo.value = preferido.codigo;
+        actualizarNombreArchivo();
+        actualizarMetaEditor();
         await ejecutarCodigo();
-      } catch (err) {
+      } catch (_) {
         elEjemplos.innerHTML = '<option value="">Error cargando ejemplos</option>';
       }
     }
 
+    function cambiarTab(tab) {
+      estadoVisor.tab = tab;
+      for (const btn of document.querySelectorAll(".tab-btn")) {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      }
+      for (const panel of document.querySelectorAll(".tab-panel")) {
+        panel.classList.toggle("active", panel.id === `tab-${tab}`);
+      }
+    }
+
+    function abrirModalPartitura() {
+      if (estadoVisor.paginasPng.length === 0) {
+        mostrarToast("Primero ejecuta un programa con notas");
+        return;
+      }
+      estadoVisor.modalAbierto = true;
+      estadoVisor.zoom = 1;
+      estadoVisor.panX = 0;
+      estadoVisor.panY = 0;
+      const modal = document.getElementById("sheet-modal");
+      const body = document.getElementById("modal-body");
+      const src = estadoVisor.paginasPng[estadoVisor.paginaActual];
+      body.innerHTML = `
+        <div class="sheet-viewport" id="sheet-viewport-modal">
+          <div class="sheet-stage" id="sheet-stage-modal">
+            <img class="sheet-image" src="${src}" alt="Partitura ampliada">
+          </div>
+        </div>
+      `;
+      conectarPanZoom(document.getElementById("sheet-viewport-modal"));
+      aplicarTransformacionPartitura();
+      modal.classList.add("open");
+    }
+
+    function cerrarModalPartitura() {
+      estadoVisor.modalAbierto = false;
+      estadoVisor.zoom = 1;
+      estadoVisor.panX = 0;
+      estadoVisor.panY = 0;
+      document.getElementById("sheet-modal").classList.remove("open");
+      aplicarTransformacionPartitura();
+    }
+
+    // Eventos de UI
+    elArchivo.addEventListener("input", actualizarNombreArchivo);
+    elCodigo.addEventListener("input", actualizarMetaEditor);
+
     elEjemplos.addEventListener("change", () => {
       const elegido = listaEjemplos.find((e) => e.nombre === elEjemplos.value);
       if (elegido) {
+        elArchivo.value = elegido.nombre;
         elCodigo.value = elegido.codigo;
+        actualizarNombreArchivo();
+        actualizarMetaEditor();
         ejecutarCodigo();
       }
     });
 
+    document.getElementById("btn-ins-instrumento").addEventListener("click", () => {
+      const inst = document.getElementById("quick-instrumento").value;
+      insertarEnEditor(`instrumento "${inst}"\n`);
+      mostrarToast(`Insertado: instrumento "${inst}"`);
+    });
+
+    document.getElementById("btn-ins-tempo").addEventListener("click", () => {
+      const input = document.getElementById("quick-tempo");
+      let bpm = parseInt(input.value, 10);
+      if (Number.isNaN(bpm)) bpm = 120;
+      bpm = Math.min(300, Math.max(20, bpm));
+      input.value = String(bpm);
+      insertarEnEditor(`tempo ${bpm}\n`);
+      mostrarToast(`Insertado: tempo ${bpm}`);
+    });
+
+    document.getElementById("btn-copiar-codigo").addEventListener("click", () => {
+      if (!elCodigo.value.trim()) return mostrarToast("El editor está vacío");
+      copiarTexto(elCodigo.value, "Código Bazilio copiado");
+    });
+
+    document.getElementById("btn-copiar-ly").addEventListener("click", () => {
+      if (!ultimoResultado?.lilypond) return mostrarToast("No hay código LilyPond aún");
+      copiarTexto(ultimoResultado.lilypond, "Código LilyPond copiado");
+    });
+
+    elDescargarBzl.addEventListener("click", descargarBzlActual);
     elBtnEjecutar.addEventListener("click", ejecutarCodigo);
     elBtnReproducir.addEventListener("click", reproducir);
     elBtnDetener.addEventListener("click", detener);
+
+    for (const btn of document.querySelectorAll(".tab-btn")) {
+      btn.addEventListener("click", () => cambiarTab(btn.dataset.tab));
+    }
+
+    document.getElementById("btn-zoom-out").addEventListener("click", () => {
+      estadoVisor.zoom = Math.max(0.4, estadoVisor.zoom - 0.2);
+      aplicarTransformacionPartitura();
+    });
+    document.getElementById("btn-zoom-in").addEventListener("click", () => {
+      estadoVisor.zoom = Math.min(3.5, estadoVisor.zoom + 0.2);
+      aplicarTransformacionPartitura();
+    });
+    document.getElementById("btn-zoom-fit").addEventListener("click", () => {
+      estadoVisor.zoom = 1;
+      estadoVisor.panX = 0;
+      estadoVisor.panY = 0;
+      aplicarTransformacionPartitura();
+    });
+    document.getElementById("btn-zoom-100").addEventListener("click", () => {
+      estadoVisor.zoom = 1;
+      estadoVisor.panX = 0;
+      estadoVisor.panY = 0;
+      aplicarTransformacionPartitura();
+    });
+    document.getElementById("btn-prev-page").addEventListener("click", () => {
+      if (estadoVisor.paginaActual > 0) {
+        estadoVisor.paginaActual--;
+        renderizarPartitura();
+      }
+    });
+    document.getElementById("btn-next-page").addEventListener("click", () => {
+      if (estadoVisor.paginaActual < estadoVisor.paginasPng.length - 1) {
+        estadoVisor.paginaActual++;
+        renderizarPartitura();
+      }
+    });
+    document.getElementById("btn-fullscreen").addEventListener("click", abrirModalPartitura);
+    document.getElementById("modal-cerrar").addEventListener("click", cerrarModalPartitura);
+    document.getElementById("modal-zoom-out").addEventListener("click", () => {
+      estadoVisor.zoom = Math.max(0.4, estadoVisor.zoom - 0.2);
+      aplicarTransformacionPartitura();
+    });
+    document.getElementById("modal-zoom-in").addEventListener("click", () => {
+      estadoVisor.zoom = Math.min(3.5, estadoVisor.zoom + 0.2);
+      aplicarTransformacionPartitura();
+    });
+    document.getElementById("modal-zoom-100").addEventListener("click", () => {
+      estadoVisor.zoom = 1;
+      estadoVisor.panX = 0;
+      estadoVisor.panY = 0;
+      aplicarTransformacionPartitura();
+    });
 
     elCodigo.addEventListener("keydown", (ev) => {
       if ((ev.ctrlKey || ev.metaKey) && ev.key === "Enter") {
@@ -1385,7 +2522,16 @@
       }
     });
 
+    window.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape" && estadoVisor.modalAbierto) {
+        cerrarModalPartitura();
+      }
+    });
+
+    renderizarTecladoRapido();
     construirTeclado88();
+    actualizarNombreArchivo();
+    actualizarMetaEditor();
     cargarEjemplos();
   </script>
 </body>

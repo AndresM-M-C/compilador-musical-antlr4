@@ -29,6 +29,11 @@ def test_raiz_sirve_index_y_elementos_web(cliente):
     assert "440 * Math.pow(2, (midi - 69) / 12)" in html
     assert "audio/midi" in html
     assert "/api/ejemplos" in html and "/api/ejecutar" in html
+    assert 'id="quick-instrumento"' in html
+    assert 'id="quick-tempo"' in html
+    assert "Natural" in html and "Bemol" in html and "Sostenido" in html
+    assert 'id="descargar-bzl"' in html
+    assert "Partitura" in html and "Compases" in html and ".ly" in html
 
 
 def test_salud_ok(cliente):
@@ -140,3 +145,20 @@ def test_version_antlr_coincide_con_requirements():
     with open(req_txt, encoding="utf-8") as f:
         reqs = f.read()
     assert f"antlr4-python3-runtime=={version_parser}" in reqs
+
+
+def test_api_partitura_renderiza_o_informa_disponibilidad(cliente):
+    resp_400 = cliente.post("/api/partitura", json={})
+    assert resp_400.status_code == 400
+
+    ruta = os.path.join(RAIZ, "ejemplos", "dos_manos.bzl")
+    with open(ruta, encoding="utf-8") as f:
+        codigo = f.read()
+    res_ej = cliente.post("/api/ejecutar", json={"codigo": codigo}).get_json()
+    resp = cliente.post("/api/partitura", json={"lilypond": res_ej["lilypond"]})
+    assert resp.status_code == 200
+    datos = resp.get_json()
+    assert datos["ok"] is True
+    assert base64.b64decode(datos["pdf_b64"]).startswith(b"%PDF")
+    assert len(datos["paginas_png"]) >= 1
+    assert datos["paginas_png"][0].startswith("data:image/png;base64,")
