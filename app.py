@@ -1,6 +1,7 @@
 import base64
 import glob
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -17,6 +18,51 @@ app = Flask(
     static_folder=os.path.join(AQUI, "static"),
     static_url_path="/static",
 )
+
+
+def _envolver_codigo_si_hace_falta(codigo: str) -> str:
+    """
+    Si el usuario escribe notas sueltas o sentencias sin bloque Main |: ... :|,
+    las envuelve en un bloque Main válido para Bazilio preservando comillas
+    y sentencias con canal/clave/instrumento.
+    Si ya contiene '|:', se deja intacto.
+    """
+    crudo = (codigo or "").strip()
+    if not crudo:
+        return ""
+    if "|:" in crudo:
+        return crudo
+
+    tiene_instruccion = bool(
+        re.search(
+            r"(?:^|\s)(?:instrumento|tempo|canal|clave|silencio)\b|<-|<<|8<|<w>|\(\s*:\s*\)|\b[A-Z][A-Za-z0-9_]*\s*\(",
+            crudo,
+            re.MULTILINE,
+        )
+    )
+    if not tiene_instruccion:
+        return f"Main |:\n    (:) {{ {crudo} }}\n:|"
+
+    lineas = []
+    for raw_line in crudo.splitlines():
+        t = raw_line.strip()
+        if not t:
+            continue
+        if (
+            t.startswith("#")
+            or re.match(r"^(?:instrumento|tempo|canal|clave|silencio)\b", t)
+            or "<-" in t
+            or "<<" in t
+            or "8<" in t
+            or "<w>" in t
+            or re.match(r"^\(\s*:\s*\)", t)
+            or re.match(r"^[A-Z][A-Za-z0-9_]*\s*\(", t)
+        ):
+            lineas.append(f"    {t}")
+        else:
+            lineas.append(f"    (:) {{ {t} }}")
+
+    return "Main |:\n" + "\n".join(lineas) + "\n:|"
 
 
 @app.get("/")
@@ -57,8 +103,16 @@ def api_ejecutar():
     if not isinstance(entrada, str):
         entrada = ""
 
-    resultado = ejecutar(datos["codigo"], entrada=entrada)
+    auto_envolver = bool(datos.get("auto_envolver", False))
+    codigo_a_ejecutar = (
+        _envolver_codigo_si_hace_falta(datos["codigo"])
+        if auto_envolver
+        else datos["codigo"]
+    )
+
+    resultado = ejecutar(codigo_a_ejecutar, entrada=entrada)
     canales = resultado.get("canales") or []
+    resultado["codigo_compilado"] = codigo_a_ejecutar
     resultado["lilypond"] = a_lilypond(resultado) if canales else ""
     resultado["midi_b64"] = (
         base64.b64encode(a_midi(resultado)).decode("ascii") if canales else ""
