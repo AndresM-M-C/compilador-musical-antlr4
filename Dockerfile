@@ -1,11 +1,12 @@
 FROM python:3.10-slim
 
-# Instala LilyPond, FluidSynth, FFmpeg y las fuentes de sonido MIDI
+# Instala LilyPond, FluidSynth, FFmpeg, fuentes MIDI y poppler para convertir PDF a PNG
 RUN apt-get update && apt-get install -y \
     lilypond \
     fluidsynth \
     fluid-soundfont-gm \
     ffmpeg \
+    poppler-utils \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
@@ -16,4 +17,4 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 EXPOSE 8000
 
-CMD ["python3", "server.py"]
+CMD ["python3", "app.py"]
