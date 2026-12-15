@@ -6,18 +6,20 @@ import shutil
 import subprocess
 import tempfile
 
-from flask import Flask, jsonify, request, send_from_directory
+from flask import Flask, jsonify, make_response, request, send_from_directory
 
 from bazilio.lenguaje import ejecutar
 from bazilio.musica import a_lilypond, a_midi
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
+CARPETA_STATIC = os.path.join(AQUI, "static")
 
 app = Flask(
     __name__,
-    static_folder=os.path.join(AQUI, "static"),
+    static_folder=CARPETA_STATIC,
     static_url_path="/static",
 )
+app.config["MAX_CONTENT_LENGTH"] = 1 * 1024 * 1024  # 1 MB máximo por petición
 
 
 def _envolver_codigo_si_hace_falta(codigo: str) -> str:
@@ -67,8 +69,11 @@ def _envolver_codigo_si_hace_falta(codigo: str) -> str:
 
 @app.get("/")
 def inicio():
-    """Sirve la interfaz web principal de composición musical."""
-    return send_from_directory(app.static_folder, "index.html")
+    """Sirve la interfaz web principal de composición musical desde static/index.html."""
+    resp = make_response(send_from_directory(app.static_folder, "index.html"))
+    resp.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+    resp.headers["Pragma"] = "no-cache"
+    return resp
 
 
 @app.get("/salud")
@@ -131,6 +136,9 @@ def api_partitura():
     if not contenido_ly:
         return jsonify({"ok": False, "disponible": True, "paginas_png": [], "pdf_b64": ""})
 
+    if len(contenido_ly) > 200_000:
+        return jsonify({"ok": False, "error": "El código LilyPond excede el tamaño permitido."}), 400
+
     if shutil.which("lilypond") is None:
         return jsonify({
             "ok": False,
@@ -146,13 +154,23 @@ def api_partitura():
         with open(ruta_ly, "w", encoding="utf-8", newline="\n") as f:
             f.write(contenido_ly + "\n")
 
-        res = subprocess.run(
-            ["lilypond", "-o", "partitura", "partitura.ly"],
-            cwd=tmpdir,
-            capture_output=True,
-            text=True,
-            timeout=20,
-        )
+        try:
+            res = subprocess.run(
+                ["lilypond", "-dsafe", "-o", "partitura", "partitura.ly"],
+                cwd=tmpdir,
+                capture_output=True,
+                text=True,
+                timeout=20,
+            )
+        except subprocess.TimeoutExpired:
+            return jsonify({
+                "ok": False,
+                "disponible": True,
+                "error": "Tiempo de espera agotado al compilar la partitura con LilyPond.",
+                "paginas_png": [],
+                "pdf_b64": "",
+            })
+
         if res.returncode != 0 or not os.path.exists(ruta_pdf):
             return jsonify({
                 "ok": False,
@@ -168,18 +186,21 @@ def api_partitura():
         paginas_png = []
         if shutil.which("pdftoppm") is not None:
             prefijo = os.path.join(tmpdir, "pagina")
-            r_png = subprocess.run(
-                ["pdftoppm", "-png", "-r", "180", ruta_pdf, prefijo],
-                cwd=tmpdir,
-                capture_output=True,
-                text=True,
-                timeout=20,
-            )
-            if r_png.returncode == 0:
-                for ruta_img in sorted(glob.glob(prefijo + "-*.png")):
-                    with open(ruta_img, "rb") as img_f:
-                        b64 = base64.b64encode(img_f.read()).decode("ascii")
-                        paginas_png.append(f"data:image/png;base64,{b64}")
+            try:
+                r_png = subprocess.run(
+                    ["pdftoppm", "-png", "-r", "180", ruta_pdf, prefijo],
+                    cwd=tmpdir,
+                    capture_output=True,
+                    text=True,
+                    timeout=20,
+                )
+                if r_png.returncode == 0:
+                    for ruta_img in sorted(glob.glob(prefijo + "-*.png")):
+                        with open(ruta_img, "rb") as img_f:
+                            b64 = base64.b64encode(img_f.read()).decode("ascii")
+                            paginas_png.append(f"data:image/png;base64,{b64}")
+            except subprocess.TimeoutExpired:
+                pass
 
         return jsonify({
             "ok": True,
@@ -191,4 +212,4 @@ def api_partitura():
 
 if __name__ == "__main__":
     puerto = int(os.environ.get("PORT", 5000))
-    app.run(host="0.0.0.0", port=puerto)
+    app.run(host="0.0.0.0", port=puerto, debug=False)
